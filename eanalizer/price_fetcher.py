@@ -33,7 +33,7 @@ def _fetch_daily_rce_from_api(date_str: str) -> Optional[List[Dict]]:
     url = API_URL_TEMPLATE.format(date_str=date_str)
     print(f"Pobieranie danych RCE dla {date_str} z API PSE...")
     try:
-        with urllib.request.urlopen(url) as response:
+        with urllib.request.urlopen(url, timeout=30) as response:
             if response.status == 200:
                 data = response.read()
                 json_data = json.loads(data)
@@ -54,7 +54,9 @@ def get_hourly_rce_prices(
     """Pobiera, cachuje i przetwarza ceny RCE, zwracając słownik cen godzinowych."""
     cache_dir.mkdir(parents=True, exist_ok=True)  # Use the passed cache_dir
     all_prices: Dict[datetime, float] = {}
-    current_date = start_date
+    # Iterujemy po datach, nie po znacznikach czasu: przy danych od 10:00 pierwszego
+    # dnia do 05:00 ostatniego porównanie godzin pomijałoby cały ostatni dzień.
+    current_date = start_date.replace(hour=0, minute=0, second=0, microsecond=0)
 
     while current_date <= end_date:
         date_str = current_date.strftime("%Y-%m-%d")
@@ -64,7 +66,9 @@ def get_hourly_rce_prices(
         if cache_path.is_file():  # Use Path.is_file()
             with open(cache_path, "r") as f:
                 daily_data = json.load(f)
-        elif current_date >= DATA_START_DATE:
+        # Pusty plik cache pochodzi ze starszych wersji, które zapisywały odpowiedź
+        # sprzed publikacji cen - traktujemy go jak brak cache.
+        if not daily_data and current_date >= DATA_START_DATE:
             daily_data = _fetch_daily_rce_from_api(date_str)
             if daily_data is None:
                 # Pobieranie się nie powiodło (błąd sieci/API) - nie zapisujemy
@@ -72,8 +76,8 @@ def get_hourly_rce_prices(
                 print(
                     f"Nie udało się pobrać cen RCE dla {date_str}; dzień zostanie pominięty w tym uruchomieniu."
                 )
-            else:
-                # Udane zapytanie, nawet jeśli nie ma jeszcze opublikowanych cen.
+            elif daily_data:
+                # Pustej odpowiedzi (ceny jeszcze nieopublikowane) nie cachujemy.
                 with open(cache_path, "w") as f:
                     json.dump(daily_data, f)
 

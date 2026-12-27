@@ -1,6 +1,7 @@
 # eanalizer/config.py
 import configparser
 import getpass
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -108,7 +109,10 @@ class AppConfig:
             parser["enea_credentials"]["customer_id"] = self.customer_id
 
         self.config_file.parent.mkdir(parents=True, exist_ok=True)
-        with self.config_file.open("w", encoding="utf-8") as f:
+        # Plik zawiera hasło do eBOK - tylko właściciel może go czytać.
+        fd = os.open(self.config_file, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            os.chmod(self.config_file, 0o600)  # plik mógł powstać wcześniej z 0644
             parser.write(f)
 
 

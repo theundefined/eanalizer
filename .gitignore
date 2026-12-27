@@ -19,6 +19,8 @@ dist/
 
 # Pliki danych użytkownika
 data/
+# eksporty z przykładów w README (dane_dzienne.csv itp.), zapisywane w katalogu głównym
+/*.csv
 
 # Cache (ceny RCE, zapisana sesja logowania Enea z ciasteczkami)
 cache/

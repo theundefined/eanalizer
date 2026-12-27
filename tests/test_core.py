@@ -3,6 +3,7 @@ import os
 import json
 import tempfile
 import shutil
+from io import StringIO
 from pathlib import Path
 from unittest.mock import patch, MagicMock
 from datetime import datetime
@@ -513,3 +514,56 @@ class TestCoreFunctionality(unittest.TestCase):
 
         self.assertIn("2024-05", output)
         self.assertIn("RAZEM", output)
+
+    def test_storage_savings_exclude_hourly_balancing(self):
+        """
+        "Zaoszczędzona energia dzięki magazynowi" to energia pobrana z magazynu,
+        a nie autokonsumpcja, która wynika z samego bilansowania godzinowego.
+        """
+        data = [
+            EnergyData(datetime(2024, 7, 1, 10), 1.0, 1.5, 0.0, 0.5),
+            EnergyData(datetime(2024, 7, 1, 20), 2.0, 0.0, 2.0, 0.0),
+        ]
+        summary, _ = run_full_analysis(data, 10.0, self.tariff_manager, "G12w")
+        with patch("sys.stdout", StringIO()) as out:
+            print_analysis_summary(summary, 10.0, "G12w", None)
+        self.assertIn("dzieki magazynowi: 0.500 kWh", out.getvalue())
+
+
+class TestRcePrices(unittest.TestCase):
+    def setUp(self):
+        self.cache_dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.cache_dir)
+
+    @staticmethod
+    def _day(date_str):
+        return [{"dtime": f"{date_str} 05:15:00", "rce_pln": 400.0}]
+
+    @patch("eanalizer.price_fetcher._fetch_daily_rce_from_api")
+    def test_last_day_is_fetched_when_data_ends_at_earlier_hour(self, mock_fetch):
+        """Dane od 10:00 do 05:00 innego dnia - ostatni dzień też potrzebuje cen."""
+        mock_fetch.side_effect = self._day
+        prices = get_hourly_rce_prices(
+            datetime(2024, 8, 1, 10), datetime(2024, 8, 3, 5), self.cache_dir
+        )
+        self.assertEqual(
+            [c.args[0] for c in mock_fetch.call_args_list],
+            ["2024-08-01", "2024-08-02", "2024-08-03"],
+        )
+        self.assertAlmostEqual(prices[datetime(2024, 8, 3, 5)], 0.4)
+
+    @patch("eanalizer.price_fetcher._fetch_daily_rce_from_api")
+    def test_empty_response_is_not_cached(self, mock_fetch):
+        """Odpowiedź sprzed publikacji cen nie może na stałe wyzerować dnia."""
+        day = datetime(2024, 8, 1)
+        cache_file = self.cache_dir / "2024-08-01.json"
+        mock_fetch.return_value = []
+        self.assertEqual(get_hourly_rce_prices(day, day, self.cache_dir), {})
+        self.assertFalse(cache_file.exists())
+
+        # Pusty plik zapisany przez starszą wersję też nie blokuje pobrania.
+        cache_file.write_text("[]")
+        mock_fetch.return_value = self._day("2024-08-01")
+        prices = get_hourly_rce_prices(day, day, self.cache_dir)
+        self.assertAlmostEqual(prices[datetime(2024, 8, 1, 5)], 0.4)
+        self.assertEqual(json.loads(cache_file.read_text()), mock_fetch.return_value)

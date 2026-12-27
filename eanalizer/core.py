@@ -148,7 +148,10 @@ def run_full_analysis(
     calkowity_pobor_z_sieci = sum(
         zone_stats["pobor_z_sieci"] for zone_stats in stats["strefy"].values()
     )
+    # "oszczednosc" obejmuje też autokonsumpcję z samego bilansowania godzinowego;
+    # to, co faktycznie dał magazyn, to energia z niego pobrana.
     stats["oszczednosc"] = oryginalny_pobor - calkowity_pobor_z_sieci
+    stats["pobor_z_magazynu"] = sum(w.pobor_z_magazynu for w in wyniki_symulacji)
 
     return stats, pd.DataFrame(wyniki_symulacji)
 
@@ -208,7 +211,7 @@ def print_analysis_summary(
         )
     if capacity > 0:
         print(
-            f"Zaoszczedzona energia dzieki magazynowi: {summary.get('oszczednosc', 0):.3f} kWh"
+            f"Zaoszczedzona energia dzieki magazynowi: {summary.get('pobor_z_magazynu', 0):.3f} kWh"
         )
     print("---------------------------------------------")
 

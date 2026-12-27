@@ -24,7 +24,7 @@ from .core import (
     run_rce_analysis,
     run_tariff_comparison,
 )
-from .data_loader import load_from_enea_csv
+from .data_loader import load_from_enea_csv, merge_energy_data
 from .netbilling import WYCENY, print_net_billing_summary, settle_net_billing
 from .price_fetcher import get_hourly_rce_prices, get_monthly_rcem_prices
 from .tariffs import TariffManager
@@ -204,6 +204,10 @@ def main():
         parser.error(_("Nie można jednocześnie użyć --z-netbilling i --z-netmetering."))
     if args.z_netbilling and args.z_cenami_rce:
         parser.error(_("Nie można jednocześnie użyć --z-netbilling i --z-cenami-rce."))
+    if not 0 < args.sprawnosc_magazynu <= 1:
+        parser.error(
+            _("--sprawnosc-magazynu musi być ułamkiem z zakresu (0, 1], np. 0.9.")
+        )
 
     app_cfg = load_config()
     if has_legacy_default_tariffs(app_cfg.tariffs_file):
@@ -230,10 +234,27 @@ def main():
         return
 
     print(_("Found {} files to process:").format(len(files_to_process)))
-    all_energy_data = []
-    for file_path in files_to_process:
-        all_energy_data.extend(load_from_enea_csv(file_path))
-    all_energy_data.sort(key=lambda x: x.timestamp)
+    if not args.pliki:
+        # Przy nakładających się plikach z katalogu ważniejszy jest nowszy.
+        files_to_process.sort(key=os.path.getmtime)
+    all_energy_data, duplicates, conflicts = merge_energy_data(
+        [load_from_enea_csv(file_path) for file_path in files_to_process]
+    )
+    if duplicates:
+        print(
+            _(
+                "Uwaga: pliki zawierają te same godziny - pominięto {} powtórzonych "
+                "rekordów, aby nie liczyć zużycia podwójnie."
+            ).format(duplicates)
+        )
+    if conflicts:
+        print(
+            _(
+                "Uwaga: dla {} godzin pliki podają różne wartości (użyto późniejszego "
+                "pliku). Jeśli pliki dotyczą różnych liczników, analizuj je osobno "
+                "flagą --pliki."
+            ).format(conflicts)
+        )
     print(_("\nTotal loaded {} records.").format(len(all_energy_data)))
 
     if args.okres or args.ostatnie_dni is not None:
@@ -265,6 +286,14 @@ def main():
     tariff_manager = TariffManager(
         str(app_cfg.tariffs_file), years=range(min_year, max_year + 1)
     )
+    if not (args.z_cenami_rce or args.porownaj_taryfy):
+        tariffs = tariff_manager.get_all_tariffs()
+        if args.taryfa.lower() not in (t.lower() for t in tariffs):
+            parser.error(
+                _("Nieznana taryfa: {}. Dostępne w {}: {}.").format(
+                    args.taryfa, app_cfg.tariffs_file, ", ".join(tariffs)
+                )
+            )
 
     # Determine analysis parameters
     net_metering_ratio = args.wspolczynnik_netmetering if args.z_netmetering else None

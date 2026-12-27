@@ -1,3 +1,4 @@
+import os
 import shutil
 import sys
 import tempfile
@@ -265,6 +266,64 @@ class TestCli(unittest.TestCase):
             "Wybrany okres: 2024-05-01 — 2024-05-04",
             output,
         )
+
+    def test_overlapping_files_are_not_counted_twice(self):
+        """Ten sam okres w dwóch plikach nie może podwoić zużycia ani kosztu."""
+        argv = ["--katalog", str(self.data_dir), "--taryfa", "G11"]
+        single = _run_cli(argv, self.app_config)
+        shutil.copy("tests/test_data.csv", self.data_dir / "kopia.csv")
+        double = _run_cli(argv, self.app_config)
+
+        def summary(output):
+            return output[output.index("--- Analiza zużycia") :]
+
+        self.assertEqual(summary(double), summary(single))
+        self.assertIn("pominięto 5 powtórzonych rekordów", double)
+        self.assertNotIn("różne wartości", double)
+
+    def test_newer_file_wins_and_conflict_is_reported(self):
+        newer = self.data_dir / "a_nowszy.csv"
+        text = Path("tests/test_data.csv").read_text(encoding="utf-8")
+        newer.write_text(text.replace('"1,0"', '"3,0"'), encoding="utf-8")
+        os.utime(self.data_dir / "test_data.csv", (1_000_000, 1_000_000))
+        output = _run_cli(["--katalog", str(self.data_dir)], self.app_config)
+        self.assertIn("dla 1 godzin pliki podają różne wartości", output)
+        # 3,0 + 2,0 + 2,5 kWh zamiast 1,0 + 2,0 + 2,5
+        self.assertIn("Energia pobrana (po bilansowaniu): 7.500 kWh", output)
+
+    def test_unknown_tariff_is_an_error(self):
+        """Literówka w nazwie taryfy dawała wynik "SUMARYCZNY KOSZT: 0.00 zł"."""
+        stderr = StringIO()
+        with patch("sys.stderr", stderr), self.assertRaises(SystemExit) as ctx:
+            _run_cli(
+                ["--katalog", str(self.data_dir), "--taryfa", "G13"], self.app_config
+            )
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertIn("Nieznana taryfa: G13", stderr.getvalue())
+        self.assertIn("G11, G12", stderr.getvalue())
+
+    def test_tariff_name_is_case_insensitive(self):
+        output = _run_cli(
+            ["--katalog", str(self.data_dir), "--taryfa", "g12"], self.app_config
+        )
+        self.assertIn("SUMARYCZNY KOSZT", output)
+
+    def test_storage_efficiency_must_be_a_fraction(self):
+        """Sprawność podana w procentach (90) tworzyła energię z niczego."""
+        for value in ["90", "0", "-0.5", "nan"]:
+            with self.subTest(value=value), patch("sys.stderr", StringIO()):
+                with self.assertRaises(SystemExit) as ctx:
+                    _run_cli(
+                        [
+                            "--katalog",
+                            str(self.data_dir),
+                            "--magazyn-fizyczny",
+                            "10",
+                            f"--sprawnosc-magazynu={value}",
+                        ],
+                        self.app_config,
+                    )
+                self.assertEqual(ctx.exception.code, 2)
 
 
 if __name__ == "__main__":

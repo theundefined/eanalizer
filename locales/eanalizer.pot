@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-04 18:31+0200\n"
+"POT-Creation-Date: 2026-12-27 08:03+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -140,7 +140,11 @@ msgstr ""
 msgid "Nie można jednocześnie użyć --z-netbilling i --z-cenami-rce."
 msgstr ""
 
-#: eanalizer/cli.py:212
+#: eanalizer/cli.py:209
+msgid "--sprawnosc-magazynu musi być ułamkiem z zakresu (0, 1], np. 0.9."
+msgstr ""
+
+#: eanalizer/cli.py:216
 #, python-brace-format
 msgid ""
 "Uwaga: plik taryf {} zawiera nieaktualne strefy czasowe (G12 bez strefy "
@@ -148,46 +152,66 @@ msgid ""
 "następnym uruchomieniu utworzyć poprawny plik domyślny."
 msgstr ""
 
-#: eanalizer/cli.py:229
+#: eanalizer/cli.py:233
 #, python-brace-format
 msgid "No .csv files found for processing in: {}"
 msgstr ""
 
-#: eanalizer/cli.py:232
+#: eanalizer/cli.py:236
 #, python-brace-format
 msgid "Found {} files to process:"
 msgstr ""
 
-#: eanalizer/cli.py:237
+#: eanalizer/cli.py:246
+#, python-brace-format
+msgid ""
+"Uwaga: pliki zawierają te same godziny - pominięto {} powtórzonych "
+"rekordów, aby nie liczyć zużycia podwójnie."
+msgstr ""
+
+#: eanalizer/cli.py:253
+#, python-brace-format
+msgid ""
+"Uwaga: dla {} godzin pliki podają różne wartości (użyto późniejszego "
+"pliku). Jeśli pliki dotyczą różnych liczników, analizuj je osobno flagą "
+"--pliki."
+msgstr ""
+
+#: eanalizer/cli.py:258
 #, python-brace-format
 msgid ""
 "\n"
 "Total loaded {} records."
 msgstr ""
 
-#: eanalizer/cli.py:249
+#: eanalizer/cli.py:270
 #, python-brace-format
 msgid "Wybrany okres: {} — {} (na podstawie ostatniej dostępnej daty w danych)."
 msgstr ""
 
-#: eanalizer/cli.py:258
+#: eanalizer/cli.py:279
 msgid "No data in the given date range for further analysis."
 msgstr ""
 
-#: eanalizer/cli.py:301
+#: eanalizer/cli.py:293
+#, python-brace-format
+msgid "Nieznana taryfa: {}. Dostępne w {}: {}."
+msgstr ""
+
+#: eanalizer/cli.py:330
 msgid ""
 "Uwaga: tryb --z-cenami-rce nie obsługuje symulacji magazynu ani net-"
 "meteringu; flagi --magazyn-fizyczny/--z-netmetering/--sprawnosc-magazynu "
 "zostaną zignorowane."
 msgstr ""
 
-#: eanalizer/cli.py:315
+#: eanalizer/cli.py:344
 msgid ""
 "Uwaga: tryb --z-cenami-rce nie obsługuje eksportu danych ani obliczania "
 "optymalnego magazynu; te opcje zostaną zignorowane."
 msgstr ""
 
-#: eanalizer/cli.py:335
+#: eanalizer/cli.py:364
 msgid ""
 "Uwaga: tryb --porownaj-taryfy nie obsługuje eksportu danych ani "
 "obliczania optymalnego magazynu; te opcje zostaną zignorowane."
