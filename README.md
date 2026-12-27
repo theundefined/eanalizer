@@ -62,6 +62,8 @@ Dane o zużyciu energii w formacie CSV można pozyskać na dwa sposoby:
     | `--import-cookies PLIK` |  | Importuje sesję z pliku `cookies.txt` wyeksportowanego z przeglądarki po zalogowaniu na ebok.enea.pl (alternatywa dla okna logowania, np. bez środowiska graficznego). |
     | `--debug`   |       | Wypisuje dodatkowe informacje diagnostyczne o logowaniu i zapisuje zrzut ciasteczek sesji (nazwa/domena/wygaśnięcie) do katalogu cache. |
 
+Pliki mogą się nakładać (np. dwa eksporty z eBOK obejmujące ten sam miesiąc) - każda godzina liczona jest raz. Przy różnych wartościach program wypisuje ostrzeżenie i używa nowszego pliku (dla `--pliki`: podanego później). Dane z różnych liczników analizuj osobno.
+
 ## Lokalizacja plików konfiguracyjnych i danych
 
 Program `eanalizer` przechowuje swoje pliki w standardowych lokalizacjach systemowych:
@@ -130,13 +132,13 @@ Symulacja magazynu o pojemności 10 kWh i sprawności 90%.
 | --------------------------------- | ----- | ------------------------------------------------------------------------------------------------- |
 | `--pliki <pliki...>`               | `-p`  | Wskazuje konkretne pliki CSV do analizy.                                                            |
 | `--katalog <katalog>`             | `-k`  | Wskazuje katalog, z którego mają być wczytane wszystkie pliki CSV (domyślnie: `$HOME/.local/share/eanalizer/`).                |
-| `--taryfa <nazwa>`                | `-t`  | Określa taryfę do analizy (np. `G11`, `G12w`). Domyślnie `G11`.                                       |
+| `--taryfa <nazwa>`                | `-t`  | Określa taryfę do analizy (np. `G11`, `G12w`). Domyślnie `G11`. Nazwa spoza `tariffs.csv` kończy program błędem. |
 | `--data-start <RRRR-MM-DD>`       |       | Data początkowa analizy.                                                                           |
 | `--data-koniec <RRRR-MM-DD>`      |       | Data końcowa analizy.                                                                              |
 | `--okres <nazwa>`                 |       | Predefiniowany okres analizy (`ostatnie-30-dni`, `ostatnie-90-dni`, `ostatnie-365-dni`, `biezacy-miesiac`, `poprzedni-miesiac`, `biezacy-rok`, `poprzedni-rok`), liczony wstecz od ostatniej dostępnej daty w danych, a nie od dzisiejszej daty. Wzajemnie wykluczający się z `--data-start`/`--data-koniec`/`--ostatnie-dni`. |
 | `--ostatnie-dni <N>`              |       | Analizuje N ostatnich dni danych, liczonych wstecz od ostatniej dostępnej daty w danych. Wzajemnie wykluczający się z `--data-start`/`--data-koniec`/`--okres`.                                                                        |
 | `--magazyn-fizyczny <kWh>`        |       | Uruchamia symulację z fizycznym magazynem energii o podanej pojemności.                             |
-| `--sprawnosc-magazynu <0.0-1.0>`  |       | Sprawność magazynu fizycznego (domyślnie `0.9`).                                                      |
+| `--sprawnosc-magazynu <0.0-1.0>`  |       | Sprawność magazynu fizycznego jako ułamek większy od 0, najwyżej 1 (domyślnie `0.9`).                                                      |
 | `--z-netmetering`                 |       | Włącza obliczenia dla wirtualnego magazynu (net-metering).                                          |
 | `--wspolczynnik-netmetering <0.7/0.8>` |  | Współczynnik dla energii oddawanej w net-meteringu (domyślnie `0.8`).                                 |
 | `--z-netbilling`                  |       | Rozlicza koszty w systemie net-billing (depozyt prosumencki). Wzajemnie wykluczający się z `--z-netmetering` i `--z-cenami-rce`. Działa też z `--magazyn-fizyczny` i `--porownaj-taryfy`. |

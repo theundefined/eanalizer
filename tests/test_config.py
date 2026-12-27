@@ -200,6 +200,21 @@ class TestLoadConfig(unittest.TestCase):
         with self.assertRaises(ValueError):
             load_config(require_credentials=True, prompt_for_missing=False)
 
+    @unittest.skipIf(os.name == "nt", "uprawnienia POSIX")
+    def test_config_file_with_password_is_private(self):
+        """config.ini zawiera hasło do eBOK - także plik utworzony wcześniej z 0644."""
+        config_dir = self.tmp_dir / "config"
+        self._write_valid_paths_ini(config_dir, self.tmp_dir / "d", self.tmp_dir / "c")
+        app_cfg = AppConfig(config_dir, self.tmp_dir / "d", self.tmp_dir / "c")
+        for exists in (True, False):
+            with self.subTest(exists=exists):
+                if exists:
+                    app_cfg.config_file.chmod(0o644)
+                else:
+                    app_cfg.config_file.unlink()
+                app_cfg.save()
+                self.assertEqual(app_cfg.config_file.stat().st_mode & 0o777, 0o600)
+
 
 class TestPromptForEneaCredentials(unittest.TestCase):
     @patch("builtins.input")

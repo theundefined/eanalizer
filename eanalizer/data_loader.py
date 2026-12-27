@@ -1,5 +1,6 @@
 import pandas as pd
-from typing import List
+from datetime import datetime
+from typing import Dict, List, Tuple
 from .models import EnergyData
 import io
 
@@ -84,3 +85,33 @@ def load_from_enea_csv(file_path: str) -> List[EnergyData]:
     except Exception as e:
         print(f"Wystąpił nieoczekiwany błąd podczas wczytywania pliku: {e}")
         return []
+
+
+def merge_energy_data(
+    files: List[List[EnergyData]],
+) -> Tuple[List[EnergyData], int, int]:
+    """
+    Łączy rekordy z wielu plików w jedną listę posortowaną po czasie. Godzina
+    obecna w kilku plikach liczona jest raz - wygrywa plik późniejszy na liście.
+    Powtórzenia godziny w obrębie jednego pliku zostają (doba zmiany czasu na
+    zimowy ma dwie godziny 02:00, obie z własnym zużyciem).
+
+    Zwraca (rekordy, liczba pominiętych rekordów, liczba godzin, dla których
+    pliki podają różne wartości).
+    """
+    merged: Dict[datetime, List[EnergyData]] = {}
+    skipped = 0
+    conflicts = set()
+    for records in files:
+        by_hour: Dict[datetime, List[EnergyData]] = {}
+        for record in records:
+            by_hour.setdefault(record.timestamp, []).append(record)
+        for ts, group in by_hour.items():
+            previous = merged.get(ts)
+            if previous is not None:
+                skipped += len(previous)
+                if previous != group:
+                    conflicts.add(ts)
+            merged[ts] = group
+    result = [record for ts in sorted(merged) for record in merged[ts]]
+    return result, skipped, len(conflicts)
