@@ -40,7 +40,7 @@ Opłaty OZE, kogeneracyjna, mocowa i przejściowa nie były zamrożone. Mocowa w
 
 ## Założenia i przybliżenia
 
-1. **2023 r., ponad limit, strefy tanie** (G12 noc, G12w poza szczytem): przyjęto dosłownie 0,6930 zł/kWh, choć cena taryfowa była niższa. Reguła „niższa z cen” weszła w życie dopiero 31.12.2023 (U2760), a taryfa S23 pkt 5.3 podaje ponad limitem wprost cenę maksymalną. Nie potwierdzono tego fakturą.
+1. **2023 r., ponad limit, strefy tanie** (G12 noc, G12w poza szczytem): przyjęto dosłownie 0,6930 zł/kWh, choć cena taryfowa była niższa. Reguła „niższa z cen” weszła w życie dopiero 31.12.2023 (U2760), a taryfa S23 pkt 5.3 podaje ponad limitem wprost cenę maksymalną. Wcześniej ustawa U2243 (art. 3 ust. 4) kazała stosować ceny umowne tylko wtedy, gdy ich średnia z miesiąca, ważona zużyciem w strefach, była niższa od maksymalnej; program tego nie uwzględnia (dotyczy miesięcy ponad limitem z ok. 90% poboru w taniej strefie). Nie potwierdzono tego fakturą.
 2. **Podział limitu na strefy**: limit obejmuje łączne zużycie, a kolejności nie określono. Przyjęto kolejność godzin; godzina, w której limit się kończy, jest dzielona. Sprzedawca zna tylko odczyty, więc faktura może dzielić limit proporcjonalnie.
 3. **Stała opłata sieciowa**: stawka z 2022 r. do dnia wyczerpania limitu włącznie, potem bieżąca. Ustawa mówi tylko o „zużyciu wynoszącym maksymalnie” limit.
 4. **Net-billing**: limit zużywa pobór z sieci po bilansowaniu godzinowym.

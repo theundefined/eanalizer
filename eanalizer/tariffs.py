@@ -15,7 +15,9 @@ class TariffManager:
     """Taryfy ze stałymi cenami z pliku CSV (ta sama cena przez cały okres danych)."""
 
     def __init__(self, config_path: str, years: range):
-        self.tariffs_df = pd.read_csv(config_path)
+        df = pd.read_csv(config_path, dtype={"tariff": str})
+        # Arkusze kalkulacyjne dopisują na końcu puste wiersze (",,,,,,,").
+        self.tariffs_df = df.dropna(subset=["tariff"]) if "tariff" in df else df
         self.holidays = holidays.Poland(years=years)
         # Strefa i ceny zależą tylko od (taryfa, typ dnia, godzina) - cache
         # oszczędza wielokrotnego filtrowania DataFrame dla każdej godziny danych.

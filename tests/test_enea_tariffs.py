@@ -550,6 +550,18 @@ class TestUserTariffsFile(unittest.TestCase):
         self.assertIn("--- Ceny: G12, G12w ---", out.getvalue())
         self.assertIn("--- Ceny: G11, Moja ---", out.getvalue())
 
+    def test_rows_without_a_tariff_name_are_skipped(self):
+        """Arkusz kalkulacyjny zostawia na końcu pliku puste wiersze."""
+        default = self._tariffs(LEGACY_DEFAULT_TARIFFS[0] + ",,,,,,,\n")
+        self.assertEqual(default.user_tariffs, [])
+        own = self._tariffs(self.HEADER + "Moja,stala,all,0,24,0.9,0.1,5\n,,,,,,,\n")
+        self.assertEqual(own.user_tariffs, ["Moja"])
+        self.assertEqual(prices(own, "Moja", datetime(2024, 5, 10, 10)), (0.9, 0.1))
+
+    def test_numeric_tariff_name(self):
+        tariffs = self._tariffs(self.HEADER + "11,stala,all,0,24,0.9,0.1,5\n")
+        self.assertEqual(tariffs.user_tariffs, ["11"])
+
     def test_unreadable_files(self):
         old = "tariff,zone_name,day_type,start_hour,end_hour,price_per_kwh\n"
         tariffs = self._tariffs(old + "G11,stala,all,0,24,0.97\n")
