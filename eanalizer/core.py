@@ -1,38 +1,20 @@
-from typing import List, Optional, Dict, Tuple, Any
+from itertools import chain
+from typing import List, Optional, Dict, Tuple, Any, Union
 from datetime import datetime, date, timedelta
+from .enea_tariffs import HouseholdTariffs, print_price_info
 from .models import EnergyData, SimulationResult
 from .tariffs import TariffManager
 from .netbilling import print_net_billing_summary, settle_net_billing
+from .netmetering import settle_net_metering_zones
 import pandas as pd
 
 
-def run_full_analysis(
-    data: List[EnergyData],
-    capacity: float,
-    tariff_manager: TariffManager,
-    tariff: str,
-    net_metering_ratio: Optional[float] = None,
-    storage_efficiency: float = 1.0,
-) -> Tuple[Dict[str, Any], Optional[pd.DataFrame]]:
-    """
-    Runs a universal analysis, simulating a physical storage of a given
-    capacity with a given efficiency.
-    A capacity of 0 means a standard analysis without storage.
-    Efficiency is applied during charging.
-    Returns a summary dictionary and an optional DataFrame with hourly results.
-    """
-    if not data:
-        return {}, None
-
-    num_months = (
-        (data[-1].timestamp.year - data[0].timestamp.year) * 12
-        + (data[-1].timestamp.month - data[0].timestamp.month)
-        + 1
-    )
-
+def _simulate_storage(
+    data: List[EnergyData], capacity: float, storage_efficiency: float
+) -> List[SimulationResult]:
+    """Bilansowanie godzinowe i magazyn fizyczny (pusty na początku), bez cen."""
     stan_magazynu = 0.0
     wyniki_symulacji = []
-    stats: Dict[str, Any] = {"strefy": {}}
 
     # Hourly simulation
     for rekord in data:
@@ -82,22 +64,6 @@ def run_full_analysis(
             pobor_z_magazynu = 0.0
             oddanie_do_magazynu = 0.0
 
-        zone, energy_price, dist_price = tariff_manager.get_zone_and_price(
-            rekord.timestamp, tariff
-        )
-        if zone:
-            price = energy_price + dist_price
-            if zone not in stats["strefy"]:
-                stats["strefy"][zone] = {
-                    "pobor_z_sieci": 0,
-                    "oddanie_do_sieci": 0,
-                    "koszt_poboru": 0,
-                    "price": price,
-                }
-            stats["strefy"][zone]["pobor_z_sieci"] += pobor_z_sieci
-            stats["strefy"][zone]["oddanie_do_sieci"] += oddanie_do_sieci
-            stats["strefy"][zone]["koszt_poboru"] += pobor_z_sieci * price
-
         wyniki_symulacji.append(
             SimulationResult(
                 timestamp=rekord.timestamp,
@@ -108,29 +74,100 @@ def run_full_analysis(
                 stan_magazynu=stan_magazynu,
             )
         )
+    return wyniki_symulacji
+
+
+def run_full_analysis(
+    data: List[EnergyData],
+    capacity: float,
+    tariff_manager: Union[TariffManager, HouseholdTariffs],
+    tariff: str,
+    net_metering_ratio: Optional[float] = None,
+    storage_efficiency: float = 1.0,
+    history: Optional[List[EnergyData]] = None,
+) -> Tuple[Dict[str, Any], Optional[pd.DataFrame]]:
+    """
+    Runs a universal analysis, simulating a physical storage of a given
+    capacity with a given efficiency.
+    A capacity of 0 means a standard analysis without storage.
+    Efficiency is applied during charging.
+    history: records preceding `data`; they only use up the price-freeze kWh
+    limit of the year in which `data` starts.
+    Returns a summary dictionary and an optional DataFrame with hourly results.
+    """
+    if not data:
+        return {}, None
+
+    history = history or []
+    wyniki_symulacji = _simulate_storage(data, capacity, storage_efficiency)
+    limit_start = tariff_manager.get_limit_start(data[0].timestamp, tariff)
+    earlier = []
+    if limit_start is not None and net_metering_ratio is None:
+        earlier = _simulate_storage(
+            [d for d in history if limit_start <= d.timestamp < data[0].timestamp],
+            capacity,
+            storage_efficiency,
+        )
+    pricing = tariff_manager.price_consumption(
+        tariff,
+        [w.timestamp for w in wyniki_symulacji],
+        [w.pobor_z_sieci for w in wyniki_symulacji],
+        [w.oddanie_do_sieci for w in wyniki_symulacji],
+        net_metering_ratio=net_metering_ratio,
+        history=[(w.timestamp, w.pobor_z_sieci) for w in earlier],
+        prosument=any(d.oddanie_przed > 0 for d in chain(data, history)),
+    )
+
+    stats: Dict[str, Any] = {"strefy": {}}
+    price_sums: Dict[str, List[float]] = {}
+    for wynik, zone, energy_price, dist_price in zip(
+        wyniki_symulacji, pricing.zones, pricing.energy_prices, pricing.dist_prices
+    ):
+        wynik.energy_price = energy_price
+        wynik.dist_price = dist_price
+        if zone:
+            price = energy_price + dist_price
+            if zone not in stats["strefy"]:
+                stats["strefy"][zone] = {
+                    "pobor_z_sieci": 0,
+                    "oddanie_do_sieci": 0,
+                    "koszt_poboru": 0,
+                    "price": price,
+                }
+                price_sums[zone] = [0.0, 0]
+            zone_stats = stats["strefy"][zone]
+            zone_stats["pobor_z_sieci"] += wynik.pobor_z_sieci
+            zone_stats["oddanie_do_sieci"] += wynik.oddanie_do_sieci
+            zone_stats["koszt_poboru"] += wynik.pobor_z_sieci * price
+            price_sums[zone][0] += price
+            price_sums[zone][1] += 1
+    if pricing.average_zone_prices:
+        for zone, zone_stats in stats["strefy"].items():
+            if zone_stats["pobor_z_sieci"] > 0:
+                zone_stats["price"] = (
+                    zone_stats["koszt_poboru"] / zone_stats["pobor_z_sieci"]
+                )
+            else:
+                zone_stats["price"] = price_sums[zone][0] / price_sums[zone][1]
 
     # Cost calculation based on aggregated zone data
     if net_metering_ratio is not None:
         total_cost = 0.0
         rollover_credit = 0.0
-        zone_prices = {zone: stats["strefy"][zone]["price"] for zone in stats["strefy"]}
-        sorted_zones = sorted(zone_prices, key=zone_prices.get, reverse=True)
-
+        strefy = stats["strefy"]
+        sorted_zones = sorted(strefy, key=lambda z: strefy[z]["price"], reverse=True)
+        settled = settle_net_metering_zones(
+            sorted_zones,
+            {zone: strefy[zone]["pobor_z_sieci"] for zone in strefy},
+            {zone: strefy[zone]["oddanie_do_sieci"] for zone in strefy},
+            net_metering_ratio,
+        )
         for zone in sorted_zones:
-            zone_stats = stats["strefy"][zone]
-            price = zone_prices[zone]
-            pobor_z_sieci = zone_stats["pobor_z_sieci"]
-            oddanie_do_sieci = zone_stats["oddanie_do_sieci"]
-            magazyn_w_strefie = oddanie_do_sieci * net_metering_ratio
-            dostepny_kredyt = magazyn_w_strefie + rollover_credit
-            energia_do_oplacenia = max(0, pobor_z_sieci - dostepny_kredyt)
-            koszt_strefy = energia_do_oplacenia * price
+            rollover_credit = settled[zone].pop("kredyt_koncowy")
+            strefy[zone].update(settled[zone])
+            koszt_strefy = strefy[zone]["energia_do_oplacenia"] * strefy[zone]["price"]
+            strefy[zone]["koszt_poboru"] = koszt_strefy
             total_cost += koszt_strefy
-            zone_stats["koszt_poboru"] = koszt_strefy
-            zone_stats["magazyn_w_strefie"] = magazyn_w_strefie
-            zone_stats["kredyt_z_poprzedniej"] = rollover_credit
-            zone_stats["energia_do_oplacenia"] = energia_do_oplacenia
-            rollover_credit = max(0, dostepny_kredyt - pobor_z_sieci)
 
         stats["calkowity_koszt"] = total_cost
         stats["niewykorzystany_kredyt_koncowy"] = rollover_credit
@@ -139,10 +176,10 @@ def run_full_analysis(
             zone_stats["koszt_poboru"] for zone_stats in stats["strefy"].values()
         )
 
-    fixed_fee = tariff_manager.get_fixed_fee(tariff) * num_months
-    stats["oplaty_stale"] = fixed_fee
-    if "calkowity_koszt" in stats:
-        stats["calkowity_koszt"] += fixed_fee
+    stats["oplaty_stale"] = pricing.fixed_fee
+    stats["calkowity_koszt"] += pricing.fixed_fee
+    stats["okresy_cen"] = pricing.periods
+    stats["uwagi_cen"] = pricing.notes
 
     oryginalny_pobor = sum(d.pobor_przed for d in data)
     calkowity_pobor_z_sieci = sum(
@@ -153,7 +190,7 @@ def run_full_analysis(
     stats["oszczednosc"] = oryginalny_pobor - calkowity_pobor_z_sieci
     stats["pobor_z_magazynu"] = sum(w.pobor_z_magazynu for w in wyniki_symulacji)
 
-    return stats, pd.DataFrame(wyniki_symulacji)
+    return stats, pd.DataFrame([vars(w) for w in wyniki_symulacji])
 
 
 def print_analysis_summary(
@@ -224,16 +261,19 @@ def run_tariff_comparison(
     storage_efficiency: float,
     verbose: bool = False,
     net_billing: Optional[Dict[str, Any]] = None,
+    history: Optional[List[EnergyData]] = None,
 ):
     """
     Calculates and prints the cost for all available tariffs, with or without
     a physical storage simulation.
     net_billing: optional dict with keys "rce_prices", "rcem_prices" and
     "wycena" - when given, costs are settled in the net-billing system.
+    history: see run_full_analysis.
     """
     all_tariffs = tariff_manager.get_all_tariffs()
     results = {}
     breakdown = {}
+    price_info = {}
     header = "--- Porównanie taryf ---"
     if capacity > 0:
         header = f"--- Porównanie taryf z magazynem fizycznym ({capacity} kWh, sprawność {int(storage_efficiency*100)}%) ---"
@@ -252,7 +292,9 @@ def run_tariff_comparison(
             tariff,
             net_metering_ratio,
             storage_efficiency,
+            history=history,
         )
+        price_info[tariff] = summary
         if net_billing is not None:
             summary = settle_net_billing(
                 simulation_df,
@@ -277,6 +319,8 @@ def run_tariff_comparison(
                 "koszt_energii": cost - oplaty_stale,
                 "oplaty_stale": oplaty_stale,
             }
+
+    print_price_info(price_info)
 
     sorted_results = sorted(results.items(), key=lambda item: item[1])
 
@@ -515,6 +559,14 @@ def export_to_csv(df: pd.DataFrame, file_path: str):
     if df.empty:
         print("Brak danych do wyeksportowania.")
         return
+    price_columns = [c for c in ("energy_price", "dist_price") if c in df.columns]
+    if price_columns:  # 3 miejsca po przecinku to za mało dla cen zł/kWh
+        df = df.assign(
+            **{
+                column: [f"{price:.6f}".replace(".", ",") for price in df[column]]
+                for column in price_columns
+            }
+        )
     try:
         df.to_csv(file_path, index=False, decimal=",", sep=";", float_format="%.3f")
         print(f"\nPomyślnie wyeksportowano dane do pliku: {file_path}")
@@ -543,36 +595,25 @@ def calculate_optimal_capacity(
             max(required_capacities) if required_capacities else 0
         )
     capacity_for_import_days = 0
-    expensive_zone_name = None  # Initialize to None
 
-    # Dynamically find the name of the most expensive zone for the given tariff
-    tariff_rules = tariff_manager.tariffs_df[
-        tariff_manager.tariffs_df["tariff"].str.lower() == tariff.lower()
-    ].copy()
-    if not tariff_rules.empty:
-        tariff_rules["total_price"] = (
-            tariff_rules["energy_price"] + tariff_rules["dist_price"]
-        )
-        expensive_zone_name = tariff_rules.loc[tariff_rules["total_price"].idxmax()][
-            "zone_name"
+    # Most expensive zone of the tariff; with built-in tariffs prices depend on the date
+    expensive_zones = [
+        tariff_manager.get_most_expensive_zone(first_of_day, tariff)
+        for first_of_day in hourly_df.groupby("date")["timestamp"].first()
+    ]
+    zone_by_day = dict(zip(sorted(hourly_df["date"].unique()), expensive_zones))
+    if any(expensive_zones):
+        in_expensive_zone = [
+            tariff_manager.get_zone(ts, tariff) == zone_by_day[day]
+            for ts, day in zip(hourly_df["timestamp"], hourly_df["date"])
         ]
-
-        if expensive_zone_name:
-            hourly_df["zone"] = hourly_df["timestamp"].apply(
-                lambda ts: tariff_manager.get_zone_and_price(ts, tariff)[0]
-                or "poza strefa"
-            )
-            # Arbitrage capacity is the max consumption in the high zone on any given day
-            pobor_w_strefie_wysokiej = (
-                hourly_df[hourly_df["zone"] == expensive_zone_name]
-                .groupby("date")["pobor_przed"]
-                .sum()
-            )
-            capacity_for_import_days = (
-                pobor_w_strefie_wysokiej.max()
-                if not pobor_w_strefie_wysokiej.empty
-                else 0
-            )
+        # Arbitrage capacity is the max consumption in the high zone on any given day
+        pobor_w_strefie_wysokiej = (
+            hourly_df[in_expensive_zone].groupby("date")["pobor_przed"].sum()
+        )
+        capacity_for_import_days = (
+            pobor_w_strefie_wysokiej.max() if not pobor_w_strefie_wysokiej.empty else 0
+        )
     optimal_capacity = max(capacity_for_export_days, capacity_for_import_days)
     print("\n--- Kalkulacja optymalnej pojemności magazynu ---")
     print(

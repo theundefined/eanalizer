@@ -3,9 +3,9 @@ import configparser
 import getpass
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional
+from typing import Dict, List, Optional
 
 import platformdirs
 import requests
@@ -16,11 +16,11 @@ APP_NAME = "eanalizer"
 CONFIG_FILE_NAME = "config.ini"
 SESSION_COOKIES_FILE_NAME = "enea_session_cookies.txt"
 DEFAULT_TARIFFS_FILE = "tariffs.csv"
+HOUSEHOLD_SECTION = "gospodarstwo"
 
-# Ceny brutto (z VAT 23%) na podstawie taryfy ENEA Operator 2026.
-# Strefy czasowe wg taryfy ENEA Operator (pkt 3.2.5 i 3.2.7):
-# - G12: strefa nocna 13-15 i 22-6, dzienna 6-13 i 15-22 (codziennie),
-# - G12w: szczyt 6-21 w dni robocze, poza szczytem 21-6 oraz cale weekendy i swieta.
+# Domyślny plik taryf tworzony przez wersje 0.3.16-0.3.17 (ceny 2026 bez akcyzy).
+# Służy już tylko do rozpoznania, że użytkownik niczego w nim nie zmienił -
+# aktualne stawki są w data/enea_tariffs.csv.
 DEFAULT_TARIFFS_CSV = (
     "tariff,zone_name,day_type,start_hour,end_hour,energy_price,dist_price,dist_fee\n"
     "G11,stala,all,0,24,0.61254,0.35547,43.4682\n"
@@ -42,18 +42,34 @@ LEGACY_DEFAULT_TARIFF_ROWS = (
 )
 
 
-def has_legacy_default_tariffs(tariffs_file: Path) -> bool:
+# Domyślne pliki taryf ze starszych wersji; drugi ma błędne godziny stref.
+LEGACY_DEFAULT_TARIFFS = (
+    DEFAULT_TARIFFS_CSV,
+    "tariff,zone_name,day_type,start_hour,end_hour,energy_price,dist_price,dist_fee\n"
+    "G11,stala,all,0,24,0.61254,0.35547,43.4682\n"
+    "G12,nocna,all,22,6,0.414387,0.165681,46.1004\n"
+    "G12,dzienna,all,6,22,0.710817,0.395199,46.1004\n"
+    "G12w,pozaszczytowa,weekday,0,6,0.426195,0.153381,55.0302\n"
+    "G12w,szczytowa,weekday,6,22,0.801714,0.385728,55.0302\n"
+    "G12w,pozaszczytowa,weekday,22,24,0.426195,0.153381,55.0302\n"
+    "G12w,pozaszczytowa,weekend,0,24,0.426195,0.153381,55.0302\n",
+)
+
+
+def has_legacy_default_tariffs(
+    tariffs_file: Path, tariffs: Optional[List[str]] = None
+) -> bool:
     """
     Sprawdza, czy plik taryf zawiera wiersze z dawnej, błędnej wersji
-    domyślnych stref czasowych G12/G12w (plik tworzony jest tylko raz, więc
-    starsze instalacje nie dostaną poprawki automatycznie).
+    domyślnych stref czasowych G12/G12w. tariffs: sprawdzaj tylko te taryfy
+    (domyślnie wszystkie).
     """
     try:
         content = tariffs_file.read_text(encoding="utf-8")
     except OSError:
         return False
     return any(
-        line.startswith(row)
+        line.startswith(row) and (tariffs is None or row.split(",")[0] in tariffs)
         for line in content.splitlines()
         for row in LEGACY_DEFAULT_TARIFF_ROWS
     )
@@ -72,9 +88,12 @@ class AppConfig:
     password: Optional[str] = None
     customer_id: Optional[str] = None
 
+    # Opcjonalna sekcja [gospodarstwo]; wartości sprawdza HouseholdSettings.
+    household: Dict[str, str] = field(default_factory=dict)
+
     @property
     def tariffs_file(self) -> Path:
-        """Path to the tariffs CSV file."""
+        """Path to the optional CSV file with the user's own tariffs."""
         return self.config_dir / DEFAULT_TARIFFS_FILE
 
     @property
@@ -313,6 +332,7 @@ def load_config(
 
     paths = {}
     creds = {}
+    household = {}
 
     config_is_valid = False
     if config_file.is_file():
@@ -324,6 +344,8 @@ def load_config(
                 config_is_valid = True
         if parser.has_section("enea_credentials"):
             creds = dict(parser.items("enea_credentials"))
+        if parser.has_section(HOUSEHOLD_SECTION):
+            household = dict(parser.items(HOUSEHOLD_SECTION))
 
     if not config_is_valid:
         if not prompt_for_missing:
@@ -350,11 +372,7 @@ def load_config(
         email=creds.get("email"),
         password=creds.get("password"),
         customer_id=creds.get("customer_id"),
+        household=household,
     )
-
-    if not app_cfg.tariffs_file.is_file():
-        print(f"Tworzenie domyslnego pliku taryf w: {app_cfg.tariffs_file}")
-        app_cfg.tariffs_file.write_text(DEFAULT_TARIFFS_CSV, encoding="utf-8")
-
     app_cfg.save()
     return app_cfg

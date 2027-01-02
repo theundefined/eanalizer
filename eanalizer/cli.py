@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .config import has_legacy_default_tariffs, load_config
+from .config import HOUSEHOLD_SECTION, has_legacy_default_tariffs, load_config
 from .core import (
     PREDEFINED_PERIODS,
     aggregate_daily_data,
@@ -25,9 +25,14 @@ from .core import (
     run_tariff_comparison,
 )
 from .data_loader import load_from_enea_csv, merge_energy_data
+from .enea_tariffs import (
+    SETTING_CHOICES,
+    HouseholdSettings,
+    HouseholdTariffs,
+    print_price_info,
+)
 from .netbilling import WYCENY, print_net_billing_summary, settle_net_billing
 from .price_fetcher import get_hourly_rce_prices, get_monthly_rcem_prices
-from .tariffs import TariffManager
 
 # --- i18n setup ---
 APP_NAME = "eanalizer"
@@ -54,6 +59,27 @@ except (FileNotFoundError, locale.Error, IndexError):
 
 
 # --- end i18n setup ---
+
+HOUSEHOLD_OPTIONS = [
+    "fazy",
+    "roczne_zuzycie",
+    "okres_rozliczeniowy",
+    "limit_mrozenia",
+    "ceny",
+]
+
+
+def _household_settings(args, config_values) -> HouseholdSettings:
+    """Łączy ustawienia z config.ini z flagami (flaga ma pierwszeństwo)."""
+    try:
+        HouseholdSettings.from_values(config_values)
+    except ValueError as e:
+        raise ValueError(f"config.ini, [{HOUSEHOLD_SECTION}]: {e}")
+    values = dict(config_values)
+    for name in HOUSEHOLD_OPTIONS:
+        if getattr(args, name) is not None:
+            values[name] = getattr(args, name)
+    return HouseholdSettings.from_values(values)
 
 
 def main():
@@ -185,6 +211,47 @@ def main():
         help=_("Enables verbose mode for tariff comparison."),
     )
 
+    household = parser.add_argument_group(
+        _("Household settings (built-in Enea tariffs)"),
+        _("Defaults can be saved in config.ini, section [gospodarstwo]."),
+    )
+    household.add_argument(
+        "--fazy",
+        type=int,
+        choices=SETTING_CHOICES["fazy"],
+        help=_("Number of phases of the connection (default: 1)."),
+    )
+    household.add_argument(
+        "--roczne-zuzycie",
+        metavar="KWH",
+        help=_(
+            "Annual consumption in kWh; selects the capacity and transition fee "
+            "bracket (default: above 2800)."
+        ),
+    )
+    household.add_argument(
+        "--okres-rozliczeniowy",
+        type=int,
+        choices=SETTING_CHOICES["okres_rozliczeniowy"],
+        help=_(
+            "Billing period in months; affects the subscription fee until "
+            "2026-09-30 (default: 1)."
+        ),
+    )
+    household.add_argument(
+        "--limit-mrozenia",
+        choices=SETTING_CHOICES["limit_mrozenia"],
+        help=_("Price freeze kWh limit in 2023 and 2024 (default: podstawowy)."),
+    )
+    household.add_argument(
+        "--ceny",
+        choices=SETTING_CHOICES["ceny"],
+        help=_(
+            "obowiazujace: rates in force at the time of consumption (default); "
+            "biezace: today's rates for the whole history, without price freeze."
+        ),
+    )
+
     args = parser.parse_args()
 
     if args.okres and args.ostatnie_dni:
@@ -210,14 +277,10 @@ def main():
         )
 
     app_cfg = load_config()
-    if has_legacy_default_tariffs(app_cfg.tariffs_file):
-        print(
-            _(
-                "Uwaga: plik taryf {} zawiera nieaktualne strefy czasowe (G12 bez "
-                "strefy nocnej 13-15, G12w ze szczytem do 22 zamiast do 21). Usuń "
-                "go, aby przy następnym uruchomieniu utworzyć poprawny plik domyślny."
-            ).format(app_cfg.tariffs_file)
-        )
+    try:
+        settings = _household_settings(args, app_cfg.household)
+    except ValueError as e:
+        parser.error(str(e))
 
     # Data loading
     files_to_process = []
@@ -283,15 +346,39 @@ def main():
 
     min_year = min(d.timestamp.year for d in filtered_data)
     max_year = max(d.timestamp.year for d in filtered_data)
-    tariff_manager = TariffManager(
-        str(app_cfg.tariffs_file), years=range(min_year, max_year + 1)
-    )
+    try:
+        tariff_manager = HouseholdTariffs(
+            app_cfg.tariffs_file, years=range(min_year, max_year + 1), settings=settings
+        )
+    except ValueError as e:
+        parser.error(str(e))
+    if tariff_manager.file_ignored:
+        print(
+            _(
+                "Uwaga: plik taryf {} ma stary, nieobsługiwany format - pominięto go "
+                "i użyto wbudowanych taryf."
+            ).format(app_cfg.tariffs_file)
+        )
+    elif has_legacy_default_tariffs(
+        app_cfg.tariffs_file, tariff_manager.user_tariffs
+    ):
+        print(
+            _(
+                "Uwaga: plik taryf {} zawiera nieaktualne strefy czasowe (G12 bez "
+                "strefy nocnej 13-15, G12w ze szczytem do 22 zamiast do 21). Popraw "
+                "godziny albo usuń te wiersze, aby użyć wbudowanych taryf."
+            ).format(app_cfg.tariffs_file)
+        )
+    # Wcześniejsze dane z tego samego roku zużywają limit mrożenia cen.
+    history = [
+        d for d in all_energy_data if d.timestamp < filtered_data[0].timestamp
+    ]
     if not (args.z_cenami_rce or args.porownaj_taryfy):
         tariffs = tariff_manager.get_all_tariffs()
         if args.taryfa.lower() not in (t.lower() for t in tariffs):
             parser.error(
-                _("Nieznana taryfa: {}. Dostępne w {}: {}.").format(
-                    args.taryfa, app_cfg.tariffs_file, ", ".join(tariffs)
+                _("Nieznana taryfa: {}. Dostępne: {}.").format(
+                    args.taryfa, ", ".join(tariffs)
                 )
             )
 
@@ -373,6 +460,7 @@ def main():
             storage_efficiency=storage_efficiency,
             verbose=args.verbose,
             net_billing=net_billing,
+            history=history,
         )
     else:
         # Single analysis run
@@ -383,7 +471,9 @@ def main():
             tariff=args.taryfa,
             net_metering_ratio=net_metering_ratio,
             storage_efficiency=storage_efficiency,
+            history=history,
         )
+        print_price_info({args.taryfa: summary})
         if net_billing is not None:
             nb_summary = settle_net_billing(
                 simulation_df,

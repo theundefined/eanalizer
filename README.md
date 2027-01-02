@@ -6,6 +6,7 @@ W większości stworzona przy użyciu [asystenta AI Gemini](https://gemini.googl
 ## Główne funkcjonalności
 
 -   **Wszechstronna Analiza**: Obliczaj koszty energii w oparciu o różne taryfy (G11, G12, G12w), symuluj system net-metering lub fizyczny magazyn energii.
+-   **Taryfy Enea od 2021 r.**: Każda godzina wyceniana jest po stawkach obowiązujących w jej dniu - z mrożeniem cen (2023-2025), zmianami VAT, akcyzy, opłaty mocowej i abonamentu.
 -   **Net-billing**: Rozliczaj prosumenta w systemie net-billing - depozyt prosumencki wyceniany po cenach RCEm lub RCE (pobieranych z PSE), z współczynnikiem 1,23, 12-miesięczną ważnością depozytu i zwrotem nadpłaty.
 -   **Analiza Rynkowa**: Wykorzystaj rzeczywiste, godzinowe ceny rynkowe (RCE) pobierane z API PSE do precyzyjnej analizy finansowej.
 -   **Optymalizacja Magazynu**: Oblicz optymalną pojemność magazynu energii w dwóch scenariuszach: dla samowystarczalności oraz dla arbitrażu taryfowego.
@@ -68,7 +69,7 @@ Pliki mogą się nakładać (np. dwa eksporty z eBOK obejmujące ten sam miesią
 
 Program `eanalizer` przechowuje swoje pliki w standardowych lokalizacjach systemowych:
 
-*   **Konfiguracja (tariffs.csv)**: `~/.config/eanalizer/` (np. `tariffs.csv`)
+*   **Konfiguracja**: `~/.config/eanalizer/` (`config.ini`, opcjonalnie własny `tariffs.csv`)
 *   **Dane (pobrane CSV)**: `~/.local/share/eanalizer/`
 *   **Cache (ceny RCE)**: `~/.cache/eanalizer/`
 
@@ -126,13 +127,23 @@ Symulacja magazynu o pojemności 10 kWh i sprawności 90%.
 ./eanalizer-cli --taryfa G12w --okres biezacy-rok --miesieczne --eksport-miesieczny dane_miesieczne.csv
 ```
 
+**10. Taryfa G12w z instalacją 3-fazową, zużyciem 2000 kWh rocznie i 2-miesięcznym okresem rozliczeniowym**
+```bash
+./eanalizer-cli --taryfa G12w --fazy 3 --roczne-zuzycie 2000 --okres-rozliczeniowy 2
+```
+
+**11. Ile historyczne zużycie kosztowałoby po dzisiejszych stawkach (np. przed wyborem taryfy)**
+```bash
+./eanalizer-cli --porownaj-taryfy --okres ostatnie-365-dni --ceny biezace
+```
+
 ### Pełna lista opcji
 
 | Flaga                             | Skrót | Opis                                                                                              |
 | --------------------------------- | ----- | ------------------------------------------------------------------------------------------------- |
 | `--pliki <pliki...>`               | `-p`  | Wskazuje konkretne pliki CSV do analizy.                                                            |
 | `--katalog <katalog>`             | `-k`  | Wskazuje katalog, z którego mają być wczytane wszystkie pliki CSV (domyślnie: `$HOME/.local/share/eanalizer/`).                |
-| `--taryfa <nazwa>`                | `-t`  | Określa taryfę do analizy (np. `G11`, `G12w`). Domyślnie `G11`. Nazwa spoza `tariffs.csv` kończy program błędem. |
+| `--taryfa <nazwa>`                | `-t`  | Określa taryfę do analizy (np. `G11`, `G12w`). Domyślnie `G11`. Nieznana nazwa (ani wbudowana, ani z własnego `tariffs.csv`) kończy program błędem. |
 | `--data-start <RRRR-MM-DD>`       |       | Data początkowa analizy.                                                                           |
 | `--data-koniec <RRRR-MM-DD>`      |       | Data końcowa analizy.                                                                              |
 | `--okres <nazwa>`                 |       | Predefiniowany okres analizy (`ostatnie-30-dni`, `ostatnie-90-dni`, `ostatnie-365-dni`, `biezacy-miesiac`, `poprzedni-miesiac`, `biezacy-rok`, `poprzedni-rok`), liczony wstecz od ostatniej dostępnej daty w danych, a nie od dzisiejszej daty. Wzajemnie wykluczający się z `--data-start`/`--data-koniec`/`--ostatnie-dni`. |
@@ -150,6 +161,11 @@ Symulacja magazynu o pojemności 10 kWh i sprawności 90%.
 | `--eksport-dzienny <plik.csv>`    |       | Eksportuje zagregowane dane dzienne do pliku CSV.                                                     |
 | `--miesieczne`                    |       | Wyświetla tabelę z zagregowanymi danymi miesięcznymi (pobrane/wysłane, przed i po bilansowaniu).      |
 | `--eksport-miesieczny <plik.csv>` |       | Eksportuje zagregowane dane miesięczne do pliku CSV.                                                   |
+| `--fazy <1/3>`                    |       | Liczba faz przyłącza, wpływa na stałą opłatę sieciową (domyślnie `1`). |
+| `--roczne-zuzycie <kWh>`          |       | Roczne zużycie, wyznacza próg opłaty mocowej i przejściowej (domyślnie próg powyżej 2800 kWh). |
+| `--okres-rozliczeniowy <1/2/6/12>` |      | Okres rozliczeniowy w miesiącach, wpływa na abonament do 30.09.2026 (domyślnie `1`). |
+| `--limit-mrozenia <nazwa>`        |       | Limit kWh mrożenia cen w 2023 i I poł. 2024: `podstawowy` (domyślnie, 3000/1500), `niepelnosprawnosc` (3600/1800), `rolnik-kdr` (rolnik lub Karta Dużej Rodziny, 4000/2000). |
+| `--ceny <obowiazujace/biezace>`   |       | `obowiazujace` - stawki z czasu zużycia (domyślnie); `biezace` - dzisiejsze stawki dla całej historii, bez mrożenia cen. |
 | `--verbose`                       | `-v`  | Włącza tryb szczegółowy, np. dla porównania taryf.                                                  |
 
 > **Uwaga:** `--z-cenami-rce` to uproszczony model, w którym zarówno pobór, jak i oddanie wyceniane są po RCE - do rzeczywistego rozliczenia prosumenta użyj `--z-netbilling`. `--z-cenami-rce` nie obsługuje symulacji magazynu ani net-meteringu (`--magazyn-fizyczny`, `--z-netmetering`, `--sprawnosc-magazynu`) ani eksportu/obliczania optymalnego magazynu. `--porownaj-taryfy` nie obsługuje eksportu ani obliczania optymalnego magazynu. Te flagi, jeśli podane w niewspieranym trybie, zostaną zignorowane, o czym program wypisze stosowne ostrzeżenie.
@@ -158,17 +174,62 @@ Symulacja magazynu o pojemności 10 kWh i sprawności 90%.
 
 Rozliczenie (`--z-netbilling`) odwzorowuje zasady z ustawy OZE i warunków Enei dla prosumentów net-billing:
 
--   Energia pobrana z sieci (po bilansowaniu godzinowym) jest kupowana po cenach z `tariffs.csv` - osobno część energetyczna (`energy_price`) i dystrybucyjna (`dist_price`).
+-   Energia pobrana z sieci (po bilansowaniu godzinowym) jest kupowana po cenie taryfy z danej godziny - osobno część energetyczna i dystrybucyjna.
 -   Energia oddana tworzy depozyt prosumencki: ilość × RCEm danego miesiąca (wycena `rcem`) lub suma godzinowych iloczynów ilość × RCE (wycena `rce`, ujemne ceny liczone jako 0). Ceny RCEm pobierane są ze strony PSE (z uwzględnieniem korekt), a RCE z API PSE; obie są cachowane w katalogu cache.
 -   Od 02.2025 wartość depozytu jest mnożona przez współczynnik 1,23.
 -   Depozyt z danego miesiąca jest dostępny od kolejnego miesiąca przez 12 miesięcy i pokrywa **wyłącznie koszt energii** - opłaty dystrybucyjne i stałe płacone są zawsze. Najstarsze środki wykorzystywane są w pierwszej kolejności.
 -   Niewykorzystany depozyt po 12 miesiącach jest zwracany do 20% wartości depozytu miesięcznego (30% przy wycenie godzinowej RCE od 02.2025); zwrot nadpłaty liczony jest dla depozytów wygasających od 07.2024. Reszta przepada.
 
-Ograniczenia: dla wszystkich lat stosowane są ceny z bieżącego `tariffs.csv`, a opłaty stałe liczone są za pełne miesiące.
+Ograniczenie: opłaty stałe liczone są za pełne miesiące.
 
-### Strefy czasowe taryf Enea
+### Taryfy Enea w czasie
 
-Domyślny `tariffs.csv` odwzorowuje strefy z taryfy ENEA Operator: G12 - strefa nocna 13:00-15:00 i 22:00-6:00; G12w - szczyt 6:00-21:00 w dni robocze, poza szczytem 21:00-6:00 oraz całe weekendy i święta. Starsze wersje programu tworzyły plik z błędnymi godzinami (G12 bez okna 13-15, G12w ze szczytem do 22:00) - program ostrzeże o tym przy uruchomieniu; wystarczy usunąć `tariffs.csv`, aby przy kolejnym uruchomieniu powstał poprawny plik.
+Program ma wbudowane stawki G11, G12 i G12w (sprzedaż Enea, dystrybucja Enea Operator) od 1.01.2021. Każda godzina wyceniana jest po stawkach z jej dnia, a wynik zaczyna się od listy okresów cenowych objętych analizą. Źródła (decyzje Prezesa URE, ustawy), daty i wszystkie założenia opisuje [docs/taryfy-enea.md](docs/taryfy-enea.md).
+
+| Okres | Cena energii |
+| --- | --- |
+| do 31.12.2022 | z taryfy (w 2022 r. VAT 5% i bez akcyzy) |
+| 2023 i I poł. 2024 | zamrożona na poziomie 2022 r. do limitu kWh, powyżej cena maksymalna 0,693 zł/kWh netto |
+| 1.07.2024 - 31.12.2025 | najwyżej 0,50 zł/kWh netto, bez limitu kWh |
+| od 1.01.2026 | z taryfy |
+
+-   **Limit mrożenia** liczony jest chronologicznie od 1.01.2023 i od nowa od 1.01.2024, z energii pobranej z sieci (po bilansowaniu godzinowym i po magazynie). Gdy analizujesz tylko część roku, limit pomniejsza też wcześniejsze zużycie z wczytanych plików. Jeśli go brakuje, program ostrzega, że koszt może być zaniżony.
+-   **Abonament**: do 30.09.2026 w opłacie dystrybucyjnej (zależny od okresu rozliczeniowego), od 2.12.2026 w opłacie sprzedawcy (5,30 zł netto/mies., prosument 7,94 zł). Za prosumenta program uznaje każdego, kto ma w danych jakiekolwiek oddanie do sieci.
+-   **Opłaty stałe** liczone są za wszystkie miesiące objęte analizą w pełnej wysokości; miesiąc ze zmianą stawki to średnia ważona dniami.
+-   **Strefy**: G12 - nocna 13:00-15:00 i 22:00-6:00; G12w - szczyt 6:00-21:00 w dni robocze, poza szczytem pozostałe godziny oraz całe weekendy i święta.
+
+Przybliżenia:
+
+-   Przepisy nie mówią, jak dzielić limit mrożenia między strefy ani od kiedy po jego wyczerpaniu rośnie stała opłata sieciowa. Program przyjmuje kolejność godzin i zmianę od następnego dnia; faktura może się nieco różnić.
+-   Przy net-meteringu limit dotyczy energii po opuście, więc program rozlicza go proporcjonalnie (do poboru w strefach i liczby miesięcy), a nie godzina po godzinie.
+-   Nie są uwzględnione jednorazowe upusty (obniżka 12% za 2023 r., upust 10% za oszczędzanie) ani oferty rynkowe.
+-   Ceny sprzedaży na 2027 r. są **prowizoryczne** (przyjęto ceny z 2026 r., nowa taryfa nie jest jeszcze zatwierdzona); program o tym przypomina.
+-   Dla dat spoza lat 2021-2027 używane są najbliższe znane stawki, z ostrzeżeniem.
+
+#### Ustawienia gospodarstwa w config.ini
+
+Wartości opcji `--fazy`, `--roczne-zuzycie`, `--okres-rozliczeniowy`, `--limit-mrozenia` i `--ceny` można zapisać na stałe w `config.ini`. Sekcja i każdy jej wpis są opcjonalne; opcja podana w wierszu poleceń ma pierwszeństwo:
+
+```ini
+[gospodarstwo]
+fazy = 3
+roczne_zuzycie = 2000
+okres_rozliczeniowy = 2
+limit_mrozenia = rolnik-kdr
+ceny = obowiazujace
+```
+
+#### Własne ceny (tariffs.csv)
+
+Jeśli masz inną ofertę, utwórz `tariffs.csv` w katalogu konfiguracji. Ceny brutto (zł/kWh, `dist_fee` w zł/miesiąc) obowiązują wtedy przez cały okres danych, bez mrożenia:
+
+```csv
+tariff,zone_name,day_type,start_hour,end_hour,energy_price,dist_price,dist_fee
+G11,stala,all,0,24,0.65,0.36,45.00
+MojaOferta,stala,all,0,24,0.70,0.36,50.00
+```
+
+`day_type` to `all`, `weekday` albo `weekend` (także święta). Plik zastępuje wbudowane taryfy osobno dla każdej nazwy, więc w przykładzie G12 i G12w pozostają wbudowane. Starsze wersje programu same tworzyły ten plik: taryfy, których w nim nie zmieniono, są rozpoznawane i zastępowane wbudowanymi, a samego pliku program nie rusza.
 
 ## Rozwój i Testowanie
 

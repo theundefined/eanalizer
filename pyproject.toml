@@ -23,7 +23,7 @@ classifiers = [
 dependencies = [
     "pandas>=2.0.0",
     "openpyxl>=3.0.0",
-    "holidays>=0.40",
+    "holidays>=0.64",  # wcześniejsze nie znają wolnej Wigilii (od 2025 r.)
     "platformdirs>=4.0.0",
     "requests>=2.30.0",
 ]
@@ -50,6 +50,9 @@ dev = [
 
 [tool.setuptools]
 packages = ["eanalizer"]
+
+[tool.setuptools.package-data]
+eanalizer = ["data/*.csv"]
 
 [tool.ruff.lint]
 # Jawnie ograniczone do klasycznego zestawu domyślnego ruff (błędy

@@ -291,6 +291,77 @@ class TestCli(unittest.TestCase):
         # 3,0 + 2,0 + 2,5 kWh zamiast 1,0 + 2,0 + 2,5
         self.assertIn("Energia pobrana (po bilansowaniu): 7.500 kWh", output)
 
+    def _error(self, argv):
+        stderr = StringIO()
+        with patch("sys.stderr", stderr), self.assertRaises(SystemExit) as ctx:
+            _run_cli(["--katalog", str(self.data_dir)] + argv, self.app_config)
+        self.assertEqual(ctx.exception.code, 2)
+        return stderr.getvalue()
+
+    def test_builtin_tariff_used_when_absent_from_user_file(self):
+        output = _run_cli(
+            ["--katalog", str(self.data_dir), "--taryfa", "G12w"], self.app_config
+        )
+        self.assertIn("2024-05-01 - 2024-05-04: mrożenie cen do limitu kWh", output)
+        self.assertIn("limit 1500 kWh: w limicie", output)
+        output = _run_cli(
+            ["--katalog", str(self.data_dir), "--taryfa", "G11"], self.app_config
+        )
+        self.assertIn(f"Stałe ceny z pliku {self.app_config.tariffs_file}", output)
+        self.assertNotIn("mrożenie", output)
+
+    def test_household_flags_override_config(self):
+        self.app_config.household = {"limit_mrozenia": "rolnik-kdr"}
+        argv = ["--katalog", str(self.data_dir), "--taryfa", "G12w"]
+        self.assertIn("limit 2000 kWh", _run_cli(argv, self.app_config))
+        output = _run_cli(
+            argv + ["--limit-mrozenia", "niepelnosprawnosc"], self.app_config
+        )
+        self.assertIn("limit 1800 kWh", output)
+        output = _run_cli(argv + ["--ceny", "biezace"], self.app_config)
+        self.assertNotIn("limit", output)
+        self.assertIn("dla całego okresu, bez mrożenia", output)
+        single_phase = _run_cli(argv, self.app_config)
+        three_phase = _run_cli(argv + ["--fazy", "3"], self.app_config)
+        self.assertNotEqual(single_phase, three_phase)
+
+    def test_invalid_household_settings_are_errors(self):
+        self.assertIn("--fazy", self._error(["--fazy", "2"]))
+        self.assertIn("roczne_zuzycie", self._error(["--roczne-zuzycie", "duzo"]))
+        self.app_config.household = {"okres_rozliczeniowy": "3"}
+        self.assertIn(
+            "config.ini, [gospodarstwo]: okres_rozliczeniowy", self._error([])
+        )
+
+    def test_earlier_data_counts_towards_freeze_limit(self):
+        self.app_config.tariffs_file.unlink()
+        header = Path("tests/test_data.csv").read_text(encoding="utf-8").splitlines()[0]
+        rows = [
+            f'="2023-{m:02d}-{d:02d} {h:02d}:00";"1,0";"0,0";"1,0";"0,0"'
+            for m in range(1, 7)
+            for d in range(1, 29)
+            for h in range(24)
+        ]
+        file = self.tmp_dir / "rok.csv"
+        file.write_text("\n".join([header] + rows) + "\n", encoding="utf-8")
+        argv = ["--pliki", str(file), "--data-start", "2023-06-01"]
+        output = _run_cli(argv, self.app_config)
+        self.assertIn("w limicie 0.0 kWh, ponad limit 672.0 kWh", output)
+        self.assertIn("przed analizowanym okresem zużyto 3360.0 kWh", output)
+        comparison = _run_cli(argv + ["--porownaj-taryfy"], self.app_config)
+        self.assertIn("ponad limit 672.0 kWh", comparison)
+        self.assertIn("--- Ceny: G11, G12, G12w ---", comparison)
+
+    def test_old_format_tariffs_file_is_skipped(self):
+        self.app_config.tariffs_file.write_text(
+            "tariff,zone_name,day_type,start_hour,end_hour,price_per_kwh\n"
+            "G11,stala,all,0,24,0.97\n",
+            encoding="utf-8",
+        )
+        output = _run_cli(["--katalog", str(self.data_dir)], self.app_config)
+        self.assertIn("ma stary, nieobsługiwany format", output)
+        self.assertIn("SUMARYCZNY KOSZT", output)
+
     def test_unknown_tariff_is_an_error(self):
         """Literówka w nazwie taryfy dawała wynik "SUMARYCZNY KOSZT: 0.00 zł"."""
         stderr = StringIO()
