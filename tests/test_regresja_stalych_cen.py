@@ -3,6 +3,8 @@ Regresja: taryfa z pliku użytkownika (stałe ceny) ma dawać wyniki IDENTYCZNE
 jak przed wprowadzeniem taryf zależnych od daty. Wartości oczekiwane
 (regresja_stalych_cen.json) zapisał kod z wersji 0.3.17; nie odświeżaj ich
 przy zwykłych zmianach. Zapis od nowa: python -m tests.test_regresja_stalych_cen
+Porównanie jest dokładne co do bitu, a sum() sumuje inaczej od Pythona 3.12, więc
+na starszych wersjach ostatnie cyfry mogą się różnić mimo poprawnego kodu.
 """
 
 import hashlib
