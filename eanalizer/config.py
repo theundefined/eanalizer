@@ -374,9 +374,5 @@ def load_config(
         customer_id=creds.get("customer_id"),
         household=household,
     )
-
-    if not app_cfg.tariffs_file.is_file():
-        print(f"Tworzenie domyslnego pliku taryf w: {app_cfg.tariffs_file}")
-        app_cfg.tariffs_file.write_text(DEFAULT_TARIFFS_CSV, encoding="utf-8")
     app_cfg.save()
     return app_cfg

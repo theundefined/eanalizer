@@ -52,11 +52,6 @@ class TestAppConfig(unittest.TestCase):
         self.assertEqual(cfg.tariffs_file, cfg.config_dir / "tariffs.csv")
         self.assertEqual(cfg.config_file, cfg.config_dir / "config.ini")
 
-    def test_repo_tariffs_file_matches_default(self):
-        """config/tariffs.csv w repozytorium musi być zgodny z domyślnym plikiem taryf."""
-        repo_file = Path(__file__).resolve().parent.parent / "config" / "tariffs.csv"
-        self.assertEqual(repo_file.read_text(encoding="utf-8"), DEFAULT_TARIFFS_CSV)
-
     def test_has_legacy_default_tariffs(self):
         tariffs_file = self.tmp_dir / "tariffs.csv"
         tariffs_file.write_text(DEFAULT_TARIFFS_CSV, encoding="utf-8")
@@ -71,6 +66,10 @@ class TestAppConfig(unittest.TestCase):
         legacy_g12 = "tariff,zone_name\nG12,dzienna,all,6,22,0.7,0.39,46.1\n"
         tariffs_file.write_text(legacy_g12, encoding="utf-8")
         self.assertTrue(has_legacy_default_tariffs(tariffs_file))
+
+        # Sprawdzane mogą być tylko taryfy faktycznie brane z pliku.
+        self.assertFalse(has_legacy_default_tariffs(tariffs_file, ["G11", "G12w"]))
+        self.assertTrue(has_legacy_default_tariffs(tariffs_file, ["G12"]))
 
         self.assertFalse(has_legacy_default_tariffs(self.tmp_dir / "brak.csv"))
 
@@ -173,8 +172,21 @@ class TestLoadConfig(unittest.TestCase):
         self.assertEqual(app_cfg.config_dir, config_dir)
         self.assertEqual(app_cfg.data_dir, data_dir)
         self.assertEqual(app_cfg.cache_dir, cache_dir)
-        # load_config powinien również zasiać domyślny plik taryf, jeśli brak.
-        self.assertTrue(app_cfg.tariffs_file.is_file())
+        # Taryfy są wbudowane - pliku taryf program już nie tworzy.
+        self.assertFalse(app_cfg.tariffs_file.exists())
+        self.assertEqual(app_cfg.household, {})
+
+    @patch("builtins.input", side_effect=AssertionError("pytanie do użytkownika"))
+    @patch("eanalizer.config._get_default_dir")
+    def test_household_section_is_read_and_preserved(self, mock_get_default_dir, _):
+        config_dir = self.tmp_dir / "config"
+        self._write_valid_paths_ini(config_dir, self.tmp_dir / "d", self.tmp_dir / "c")
+        with open(config_dir / "config.ini", "a", encoding="utf-8") as f:
+            f.write("[gospodarstwo]\nfazy = 3\nlimit_mrozenia = rolnik-kdr\n")
+        mock_get_default_dir.return_value = config_dir
+        expected = {"fazy": "3", "limit_mrozenia": "rolnik-kdr"}
+        for _attempt in range(2):  # load_config zapisuje plik od nowa
+            self.assertEqual(load_config().household, expected)
 
     @patch("eanalizer.config._get_default_dir")
     def test_load_config_raises_when_missing_and_prompt_disabled(
