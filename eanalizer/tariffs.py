@@ -1,10 +1,19 @@
 import pandas as pd
 import holidays
 from datetime import datetime
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
+
+from .models import ConsumptionPricing
+
+
+def count_months(first: datetime, last: datetime) -> int:
+    """Liczba miesięcy kalendarzowych, których dotyka okres."""
+    return (last.year - first.year) * 12 + (last.month - first.month) + 1
 
 
 class TariffManager:
+    """Taryfy ze stałymi cenami z pliku CSV (ta sama cena przez cały okres danych)."""
+
     def __init__(self, config_path: str, years: range):
         self.tariffs_df = pd.read_csv(config_path)
         self.holidays = holidays.Poland(years=years)
@@ -58,3 +67,41 @@ class TariffManager:
     def get_all_tariffs(self) -> List[str]:
         """Zwraca listę wszystkich dostępnych taryf."""
         return self.tariffs_df["tariff"].unique().tolist()
+
+    def get_zone(self, timestamp: datetime, tariff: str) -> Optional[str]:
+        """Zwraca nazwę strefy dla podanego znacznika czasu i taryfy."""
+        return self.get_zone_and_price(timestamp, tariff)[0]
+
+    def get_most_expensive_zone(
+        self, timestamp: datetime, tariff: str
+    ) -> Optional[str]:
+        """Zwraca nazwę najdroższej strefy taryfy (ceny nie zależą od daty)."""
+        rules = self.tariffs_df[self.tariffs_df["tariff"].str.lower() == tariff.lower()]
+        if rules.empty:
+            return None
+        total_price = rules["energy_price"] + rules["dist_price"]
+        return rules.loc[total_price.idxmax()]["zone_name"]
+
+    def get_limit_start(self, timestamp: datetime, tariff: str) -> Optional[datetime]:
+        """Początek okresu limitu kWh obejmującego datę (tu: brak limitów)."""
+        return None
+
+    def price_consumption(
+        self,
+        tariff: str,
+        timestamps: Sequence[datetime],
+        pobor: Sequence[float],
+        oddanie: Sequence[float],
+        net_metering_ratio: Optional[float] = None,
+        history: Sequence[Tuple[datetime, float]] = (),
+        prosument: bool = False,
+    ) -> ConsumptionPricing:
+        """Wycenia pobór z sieci godzina po godzinie i liczy opłaty stałe."""
+        rows = [self.get_zone_and_price(ts, tariff) for ts in timestamps]
+        return ConsumptionPricing(
+            zones=[row[0] for row in rows],
+            energy_prices=[row[1] for row in rows],
+            dist_prices=[row[2] for row in rows],
+            fixed_fee=self.get_fixed_fee(tariff)
+            * count_months(timestamps[0], timestamps[-1]),
+        )

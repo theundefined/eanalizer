@@ -21,6 +21,7 @@ from eanalizer.core import (
     run_full_analysis,
     run_tariff_comparison,
 )
+from eanalizer.enea_tariffs import HouseholdTariffs
 from eanalizer.models import EnergyData
 from eanalizer.netbilling import settle_net_billing
 from eanalizer.tariffs import TariffManager
@@ -184,6 +185,12 @@ class TestConstantPricesRegression(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self._assert_unchanged(
                 TariffManager(str(user_tariffs_file(tmp)), years=range(2024, 2026))
+            )
+
+    def test_user_file_next_to_builtin_tariffs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._assert_unchanged(
+                HouseholdTariffs(user_tariffs_file(tmp), years=range(2024, 2026))
             )
 
 

@@ -54,13 +54,27 @@ def settle_net_billing(
 ) -> Dict[str, Any]:
     """
     Rozlicza godzinowe wyniki symulacji (kolumny: timestamp, pobor_z_sieci,
-    oddanie_do_sieci - np. z run_full_analysis) w systemie net-billing.
+    oddanie_do_sieci, energy_price, dist_price - z run_full_analysis) w systemie
+    net-billing. Ceny są brane z wierszy; tylko gdy tych kolumn brak, ustala je
+    tariff_manager.
     Zwraca słownik z podsumowaniem oraz zestawieniem miesięcznym.
     """
     if wycena not in WYCENY:
         raise ValueError(f"Nieznany sposób wyceny: {wycena}")
     if simulation_df is None or simulation_df.empty:
         return {}
+
+    if "energy_price" not in simulation_df or "dist_price" not in simulation_df:
+        pricing = tariff_manager.price_consumption(
+            tariff,
+            list(simulation_df["timestamp"]),
+            list(simulation_df["pobor_z_sieci"]),
+            list(simulation_df["oddanie_do_sieci"]),
+            prosument=True,
+        )
+        simulation_df = simulation_df.assign(
+            energy_price=pricing.energy_prices, dist_price=pricing.dist_prices
+        )
 
     monthly: Dict[str, Dict[str, float]] = {}
     hourly_value: Dict[str, float] = {}
@@ -78,11 +92,10 @@ def settle_net_billing(
                 "koszt_dystrybucji": 0.0,
             },
         )
-        _, energy_price, dist_price = tariff_manager.get_zone_and_price(ts, tariff)
         m["pobor"] += row.pobor_z_sieci
         m["oddanie"] += row.oddanie_do_sieci
-        m["koszt_energii"] += row.pobor_z_sieci * energy_price
-        m["koszt_dystrybucji"] += row.pobor_z_sieci * dist_price
+        m["koszt_energii"] += row.pobor_z_sieci * row.energy_price
+        m["koszt_dystrybucji"] += row.pobor_z_sieci * row.dist_price
 
         if wycena == "rce" and ts >= HOURLY_RCE_START and row.oddanie_do_sieci > 0:
             price = rce_prices.get(ts)
