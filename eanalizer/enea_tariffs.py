@@ -757,22 +757,39 @@ def print_price_info(pricing_by_tariff: Mapping[str, Mapping[str, Any]]):
     Wypisuje okresy cenowe i uwagi. Klucze: nazwy taryf, wartości: podsumowania
     z run_full_analysis. Taryfy o takim samym opisie są łączone.
     """
-    groups: Dict[Tuple[str, ...], List[str]] = {}
+    groups: Dict[str, Dict[str, Any]] = {}
     for tariff, summary in pricing_by_tariff.items():
-        lines = [_format_period(p) for p in summary.get("okresy_cen", [])]
-        lines += [f"Uwaga: {note}" for note in summary.get("uwagi_cen", [])]
-        if lines:
-            groups.setdefault(tuple(lines), []).append(tariff)
-    for lines, tariffs in groups.items():
-        print(f"\n--- Ceny: {', '.join(tariffs)} ---")
-        for line in lines:
-            print(line)
+        periods = summary.get("okresy_cen", [])
+        notes = summary.get("uwagi_cen", [])
+        if not periods and not notes:
+            continue
+        # Dni zmian stawek mogą się różnić (np. G11 pod ceną maksymalną nie
+        # odczuwa zmiany taryfy) - to za mało, by powtarzać cały opis.
+        description = "\n".join([_format_period(p, []) for p in periods] + notes)
+        group = groups.setdefault(
+            description,
+            {
+                "tariffs": [],
+                "periods": periods,
+                "notes": notes,
+                "changes": [set() for _ in periods],
+            },
+        )
+        group["tariffs"].append(tariff)
+        for changes, period in zip(group["changes"], periods):
+            changes.update(period["zmiany"])
+    for group in groups.values():
+        print(f"\n--- Ceny: {', '.join(group['tariffs'])} ---")
+        for period, changes in zip(group["periods"], group["changes"]):
+            print(_format_period(period, sorted(changes)))
+        for note in group["notes"]:
+            print(f"Uwaga: {note}")
 
 
-def _format_period(period: Mapping[str, Any]) -> str:
+def _format_period(period: Mapping[str, Any], changes: List[date]) -> str:
     text = f"{period['od']} - {period['do']}: {period['tryb']}"
-    if period["zmiany"]:
-        text += f" (zmiany stawek: {', '.join(map(str, period['zmiany']))})"
+    if changes:
+        text += f" (zmiany stawek: {', '.join(map(str, changes))})"
     limit = period.get("limit")
     if limit is not None:
         kind = ", energia po opuście, w przybliżeniu" if period["po_opuscie"] else ""

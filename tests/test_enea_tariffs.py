@@ -480,6 +480,19 @@ class TestSettlements(unittest.TestCase):
         self.assertAlmostEqual(again["calkowity_koszt"], settled["calkowity_koszt"])
 
 
+    def test_comparison_describes_common_periods_once(self):
+        data = hourly(datetime(2025, 6, 1), datetime(2026, 1, 2), 0.1)
+        out = io.StringIO()
+        with redirect_stdout(out):
+            run_tariff_comparison(data, enea(), 0.0, None, 0.9)
+        self.assertEqual(out.getvalue().count("--- Ceny"), 1)
+        self.assertIn(
+            "2025-06-01 - 2025-12-31: cena maksymalna energii "
+            "(zmiany stawek: 2025-07-01, 2025-10-01)",
+            out.getvalue(),
+        )
+
+
 class TestUserTariffsFile(unittest.TestCase):
     HEADER = LEGACY_DEFAULT_TARIFFS[0].split("\n")[0] + "\n"
 
