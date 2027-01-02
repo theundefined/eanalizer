@@ -17,8 +17,9 @@ dist/
 .vscode/
 .idea/
 
-# Pliki danych użytkownika
-data/
+# Pliki danych użytkownika (nie dotyczy danych pakietu w eanalizer/data/)
+/data/
+/config/tariffs.csv
 # eksporty z przykładów w README (dane_dzienne.csv itp.), zapisywane w katalogu głównym
 /*.csv
 

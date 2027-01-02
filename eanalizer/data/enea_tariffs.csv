@@ -1,0 +1,327 @@
+skladnik,grupa,strefa,wariant,valid_from,valid_to,wartosc_netto,jednostka,akcyza_w_cenie,prowizoryczne,zrodlo,strona
+energia_taryfowa,G11,stala,,2021-01-01,2021-12-31,0.3015,zł/kWh,1,0,S21,11
+energia_taryfowa,G12,dzienna,,2021-01-01,2021-12-31,0.3768,zł/kWh,1,0,S21,11
+energia_taryfowa,G12,nocna,,2021-01-01,2021-12-31,0.1747,zł/kWh,1,0,S21,11
+energia_taryfowa,G12w,szczytowa,,2021-01-01,2021-12-31,0.4331,zł/kWh,1,0,S21,11
+energia_taryfowa,G12w,pozaszczytowa,,2021-01-01,2021-12-31,0.1821,zł/kWh,1,0,S21,11
+energia_taryfowa,G11,stala,,2022-01-01,2022-03-01,0.4142,zł/kWh,1,0,S22,11
+energia_taryfowa,G12,dzienna,,2022-01-01,2022-03-01,0.5177,zł/kWh,1,0,S22,11
+energia_taryfowa,G12,nocna,,2022-01-01,2022-03-01,0.2400,zł/kWh,1,0,S22,11
+energia_taryfowa,G12w,szczytowa,,2022-01-01,2022-03-01,0.5950,zł/kWh,1,0,S22,11
+energia_taryfowa,G12w,pozaszczytowa,,2022-01-01,2022-03-01,0.2504,zł/kWh,1,0,S22,11
+energia_taryfowa,G11,stala,,2022-03-02,2022-12-31,0.4092,zł/kWh,0,0,S22Z,6
+energia_taryfowa,G12,dzienna,,2022-03-02,2022-12-31,0.5127,zł/kWh,0,0,S22Z,6
+energia_taryfowa,G12,nocna,,2022-03-02,2022-12-31,0.2350,zł/kWh,0,0,S22Z,6
+energia_taryfowa,G12w,szczytowa,,2022-03-02,2022-12-31,0.5900,zł/kWh,0,0,S22Z,6
+energia_taryfowa,G12w,pozaszczytowa,,2022-03-02,2022-12-31,0.2454,zł/kWh,0,0,S22Z,6
+energia_taryfowa,G11,stala,,2023-01-01,2023-12-31,1.0567,zł/kWh,0,0,S23,11
+energia_taryfowa,G12,dzienna,,2023-01-01,2023-12-31,1.3236,zł/kWh,0,0,S23,11
+energia_taryfowa,G12,nocna,,2023-01-01,2023-12-31,0.6068,zł/kWh,0,0,S23,11
+energia_taryfowa,G12w,szczytowa,,2023-01-01,2023-12-31,1.5232,zł/kWh,0,0,S23,11
+energia_taryfowa,G12w,pozaszczytowa,,2023-01-01,2023-12-31,0.6337,zł/kWh,0,0,S23,11
+energia_taryfowa,G11,stala,,2024-01-01,2024-06-30,0.7438,zł/kWh,0,0,S24,10
+energia_taryfowa,G12,dzienna,,2024-01-01,2024-06-30,0.9090,zł/kWh,0,0,S24,10
+energia_taryfowa,G12,nocna,,2024-01-01,2024-06-30,0.4571,zł/kWh,0,0,S24,10
+energia_taryfowa,G12w,szczytowa,,2024-01-01,2024-06-30,1.0256,zł/kWh,0,0,S24,10
+energia_taryfowa,G12w,pozaszczytowa,,2024-01-01,2024-06-30,0.4761,zł/kWh,0,0,S24,10
+energia_taryfowa,G11,stala,,2024-07-01,2025-09-30,0.6265,zł/kWh,0,0,S24B,5
+energia_taryfowa,G12,dzienna,,2024-07-01,2025-09-30,0.7506,zł/kWh,0,0,S24B,5
+energia_taryfowa,G12,nocna,,2024-07-01,2025-09-30,0.4056,zł/kWh,0,0,S24B,5
+energia_taryfowa,G12w,szczytowa,,2024-07-01,2025-09-30,0.8404,zł/kWh,0,0,S24B,5
+energia_taryfowa,G12w,pozaszczytowa,,2024-07-01,2025-09-30,0.4171,zł/kWh,0,0,S24B,5
+energia_taryfowa,G11,stala,,2025-10-01,2025-12-31,0.5760,zł/kWh,0,0,S25C,5
+energia_taryfowa,G12,dzienna,,2025-10-01,2025-12-31,0.6815,zł/kWh,0,0,S25C,5
+energia_taryfowa,G12,nocna,,2025-10-01,2025-12-31,0.3840,zł/kWh,0,0,S25C,5
+energia_taryfowa,G12w,szczytowa,,2025-10-01,2025-12-31,0.7676,zł/kWh,0,0,S25C,5
+energia_taryfowa,G12w,pozaszczytowa,,2025-10-01,2025-12-31,0.3940,zł/kWh,0,0,S25C,5
+energia_taryfowa,G11,stala,,2026-01-01,2026-12-31,0.4980,zł/kWh,0,0,S26,7
+energia_taryfowa,G12,dzienna,,2026-01-01,2026-12-31,0.5779,zł/kWh,0,0,S26,7
+energia_taryfowa,G12,nocna,,2026-01-01,2026-12-31,0.3369,zł/kWh,0,0,S26,7
+energia_taryfowa,G12w,szczytowa,,2026-01-01,2026-12-31,0.6518,zł/kWh,0,0,S26,7
+energia_taryfowa,G12w,pozaszczytowa,,2026-01-01,2026-12-31,0.3465,zł/kWh,0,0,S26,7
+energia_taryfowa,G11,stala,,2027-01-01,2027-12-31,0.4980,zł/kWh,0,1,S27K S26,7
+energia_taryfowa,G12,dzienna,,2027-01-01,2027-12-31,0.5779,zł/kWh,0,1,S27K S26,7
+energia_taryfowa,G12,nocna,,2027-01-01,2027-12-31,0.3369,zł/kWh,0,1,S27K S26,7
+energia_taryfowa,G12w,szczytowa,,2027-01-01,2027-12-31,0.6518,zł/kWh,0,1,S27K S26,7
+energia_taryfowa,G12w,pozaszczytowa,,2027-01-01,2027-12-31,0.3465,zł/kWh,0,1,S27K S26,7
+energia_zamrozona_w_limicie,G11,stala,,2023-01-01,2023-12-31,0.4142,zł/kWh,1,0,S23,11
+energia_zamrozona_w_limicie,G12,dzienna,,2023-01-01,2023-12-31,0.5177,zł/kWh,1,0,S23,11
+energia_zamrozona_w_limicie,G12,nocna,,2023-01-01,2023-12-31,0.2400,zł/kWh,1,0,S23,11
+energia_zamrozona_w_limicie,G12w,szczytowa,,2023-01-01,2023-12-31,0.5950,zł/kWh,1,0,S23,11
+energia_zamrozona_w_limicie,G12w,pozaszczytowa,,2023-01-01,2023-12-31,0.2504,zł/kWh,1,0,S23,11
+energia_zamrozona_w_limicie,G11,stala,,2024-01-01,2024-06-30,0.4142,zł/kWh,1,0,S24A,4
+energia_zamrozona_w_limicie,G12,dzienna,,2024-01-01,2024-06-30,0.5177,zł/kWh,1,0,S24A,4
+energia_zamrozona_w_limicie,G12,nocna,,2024-01-01,2024-06-30,0.2400,zł/kWh,1,0,S24A,4
+energia_zamrozona_w_limicie,G12w,szczytowa,,2024-01-01,2024-06-30,0.5950,zł/kWh,1,0,S24A,4
+energia_zamrozona_w_limicie,G12w,pozaszczytowa,,2024-01-01,2024-06-30,0.2504,zł/kWh,1,0,S24A,4
+energia_cena_maksymalna,G11,stala,ponad-limit,2023-01-01,2023-12-31,0.6930,zł/kWh,0,0,S23 U2243,11
+energia_cena_maksymalna,G11,stala,ponad-limit,2024-01-01,2024-06-30,0.6930,zł/kWh,0,0,S24A U2243,4
+energia_cena_maksymalna,G11,stala,bez-limitu,2024-07-01,2024-12-31,0.5000,zł/kWh,0,0,S24B U859,5
+energia_cena_maksymalna,G11,stala,bez-limitu,2025-01-01,2025-09-30,0.5000,zł/kWh,0,0,U1831,art. 1 pkt 3
+energia_cena_maksymalna,G11,stala,bez-limitu,2025-10-01,2025-12-31,0.5000,zł/kWh,0,0,U1302 S25C,5
+energia_cena_maksymalna,G12,dzienna,ponad-limit,2023-01-01,2023-12-31,0.6930,zł/kWh,0,0,S23 U2243,11
+energia_cena_maksymalna,G12,dzienna,ponad-limit,2024-01-01,2024-06-30,0.6930,zł/kWh,0,0,S24A U2243,4
+energia_cena_maksymalna,G12,dzienna,bez-limitu,2024-07-01,2024-12-31,0.5000,zł/kWh,0,0,S24B U859,5
+energia_cena_maksymalna,G12,dzienna,bez-limitu,2025-01-01,2025-09-30,0.5000,zł/kWh,0,0,U1831,art. 1 pkt 3
+energia_cena_maksymalna,G12,dzienna,bez-limitu,2025-10-01,2025-12-31,0.5000,zł/kWh,0,0,U1302 S25C,5
+energia_cena_maksymalna,G12,nocna,ponad-limit,2023-01-01,2023-12-31,0.6930,zł/kWh,0,0,S23 U2243,11
+energia_cena_maksymalna,G12,nocna,ponad-limit,2024-01-01,2024-06-30,0.6930,zł/kWh,0,0,S24A U2243,4
+energia_cena_maksymalna,G12,nocna,bez-limitu,2024-07-01,2024-12-31,0.5000,zł/kWh,0,0,S24B U859,5
+energia_cena_maksymalna,G12,nocna,bez-limitu,2025-01-01,2025-09-30,0.5000,zł/kWh,0,0,U1831,art. 1 pkt 3
+energia_cena_maksymalna,G12,nocna,bez-limitu,2025-10-01,2025-12-31,0.5000,zł/kWh,0,0,U1302 S25C,5
+energia_cena_maksymalna,G12w,szczytowa,ponad-limit,2023-01-01,2023-12-31,0.6930,zł/kWh,0,0,S23 U2243,11
+energia_cena_maksymalna,G12w,szczytowa,ponad-limit,2024-01-01,2024-06-30,0.6930,zł/kWh,0,0,S24A U2243,4
+energia_cena_maksymalna,G12w,szczytowa,bez-limitu,2024-07-01,2024-12-31,0.5000,zł/kWh,0,0,S24B U859,5
+energia_cena_maksymalna,G12w,szczytowa,bez-limitu,2025-01-01,2025-09-30,0.5000,zł/kWh,0,0,U1831,art. 1 pkt 3
+energia_cena_maksymalna,G12w,szczytowa,bez-limitu,2025-10-01,2025-12-31,0.5000,zł/kWh,0,0,U1302 S25C,5
+energia_cena_maksymalna,G12w,pozaszczytowa,ponad-limit,2023-01-01,2023-12-31,0.6930,zł/kWh,0,0,S23 U2243,11
+energia_cena_maksymalna,G12w,pozaszczytowa,ponad-limit,2024-01-01,2024-06-30,0.6930,zł/kWh,0,0,S24A U2243,4
+energia_cena_maksymalna,G12w,pozaszczytowa,bez-limitu,2024-07-01,2024-12-31,0.5000,zł/kWh,0,0,S24B U859,5
+energia_cena_maksymalna,G12w,pozaszczytowa,bez-limitu,2025-01-01,2025-09-30,0.5000,zł/kWh,0,0,U1831,art. 1 pkt 3
+energia_cena_maksymalna,G12w,pozaszczytowa,bez-limitu,2025-10-01,2025-12-31,0.5000,zł/kWh,0,0,U1302 S25C,5
+limit_zamrozenia,,,podstawowy,2023-01-01,2023-12-31,3000,kWh/PPE/okres,,0,U2127 U1785,art. 3-7
+limit_zamrozenia,,,podstawowy,2024-01-01,2024-06-30,1500,kWh/PPE/okres,,0,U2127,art. 3-7
+limit_zamrozenia,,,niepelnosprawnosc,2023-01-01,2023-12-31,3600,kWh/PPE/okres,,0,U2127 U1785,art. 3-7
+limit_zamrozenia,,,niepelnosprawnosc,2024-01-01,2024-06-30,1800,kWh/PPE/okres,,0,U2127,art. 3-7
+limit_zamrozenia,,,rolnik-kdr,2023-01-01,2023-12-31,4000,kWh/PPE/okres,,0,U2127 U1785,art. 3-7
+limit_zamrozenia,,,rolnik-kdr,2024-01-01,2024-06-30,2000,kWh/PPE/okres,,0,U2127,art. 3-7
+siec_zmienna,G11,stala,,2021-01-01,2021-01-31,0.1694,zł/kWh,,0,D20,52
+siec_zmienna,G12,dzienna,,2021-01-01,2021-01-31,0.1920,zł/kWh,,0,D20,52
+siec_zmienna,G12,nocna,,2021-01-01,2021-01-31,0.0632,zł/kWh,,0,D20,52
+siec_zmienna,G12w,szczytowa,,2021-01-01,2021-01-31,0.1865,zł/kWh,,0,D20,52
+siec_zmienna,G12w,pozaszczytowa,,2021-01-01,2021-01-31,0.0562,zł/kWh,,0,D20,52
+siec_stala,G11,,1f,2021-01-01,2021-01-31,4.31,zł/m-c,,0,D20,52
+siec_stala,G12,,1f,2021-01-01,2021-01-31,5.54,zł/m-c,,0,D20,52
+siec_stala,G12w,,1f,2021-01-01,2021-01-31,9.74,zł/m-c,,0,D20,52
+siec_stala,G11,,3f,2021-01-01,2021-01-31,6.02,zł/m-c,,0,D20,52
+siec_stala,G12,,3f,2021-01-01,2021-01-31,8.42,zł/m-c,,0,D20,52
+siec_stala,G12w,,3f,2021-01-01,2021-01-31,14.56,zł/m-c,,0,D20,52
+siec_zmienna,G11,stala,,2021-02-01,2021-12-31,0.1648,zł/kWh,,0,D21,56
+siec_zmienna,G12,dzienna,,2021-02-01,2021-12-31,0.1868,zł/kWh,,0,D21,56
+siec_zmienna,G12,nocna,,2021-02-01,2021-12-31,0.0615,zł/kWh,,0,D21,56
+siec_zmienna,G12w,szczytowa,,2021-02-01,2021-12-31,0.1814,zł/kWh,,0,D21,56
+siec_zmienna,G12w,pozaszczytowa,,2021-02-01,2021-12-31,0.0547,zł/kWh,,0,D21,56
+siec_stala,G11,,1f,2021-02-01,2021-12-31,4.31,zł/m-c,,0,D21,56
+siec_stala,G12,,1f,2021-02-01,2021-12-31,5.54,zł/m-c,,0,D21,56
+siec_stala,G12w,,1f,2021-02-01,2021-12-31,9.74,zł/m-c,,0,D21,56
+siec_stala,G11,,3f,2021-02-01,2021-12-31,6.02,zł/m-c,,0,D21,56
+siec_stala,G12,,3f,2021-02-01,2021-12-31,8.42,zł/m-c,,0,D21,56
+siec_stala,G12w,,3f,2021-02-01,2021-12-31,14.56,zł/m-c,,0,D21,56
+siec_zmienna,G11,stala,,2022-01-01,2022-12-31,0.1745,zł/kWh,,0,D22,56
+siec_zmienna,G12,dzienna,,2022-01-01,2022-12-31,0.1978,zł/kWh,,0,D22,56
+siec_zmienna,G12,nocna,,2022-01-01,2022-12-31,0.0651,zł/kWh,,0,D22,56
+siec_zmienna,G12w,szczytowa,,2022-01-01,2022-12-31,0.1921,zł/kWh,,0,D22,56
+siec_zmienna,G12w,pozaszczytowa,,2022-01-01,2022-12-31,0.0579,zł/kWh,,0,D22,56
+siec_stala,G11,,1f,2022-01-01,2022-12-31,4.66,zł/m-c,,0,D22,56
+siec_stala,G12,,1f,2022-01-01,2022-12-31,6.00,zł/m-c,,0,D22,56
+siec_stala,G12w,,1f,2022-01-01,2022-12-31,10.54,zł/m-c,,0,D22,56
+siec_stala,G11,,3f,2022-01-01,2022-12-31,6.51,zł/m-c,,0,D22,56
+siec_stala,G12,,3f,2022-01-01,2022-12-31,9.11,zł/m-c,,0,D22,56
+siec_stala,G12w,,3f,2022-01-01,2022-12-31,15.76,zł/m-c,,0,D22,56
+siec_zmienna,G11,stala,,2023-01-01,2023-12-31,0.2691,zł/kWh,,0,D23,63
+siec_zmienna,G12,dzienna,,2023-01-01,2023-12-31,0.3050,zł/kWh,,0,D23,63
+siec_zmienna,G12,nocna,,2023-01-01,2023-12-31,0.1004,zł/kWh,,0,D23,63
+siec_zmienna,G12w,szczytowa,,2023-01-01,2023-12-31,0.2962,zł/kWh,,0,D23,63
+siec_zmienna,G12w,pozaszczytowa,,2023-01-01,2023-12-31,0.0893,zł/kWh,,0,D23,63
+siec_stala,G11,,1f,2023-01-01,2023-12-31,7.25,zł/m-c,,0,D23,63
+siec_stala,G12,,1f,2023-01-01,2023-12-31,9.34,zł/m-c,,0,D23,63
+siec_stala,G12w,,1f,2023-01-01,2023-12-31,16.41,zł/m-c,,0,D23,63
+siec_stala,G11,,3f,2023-01-01,2023-12-31,10.14,zł/m-c,,0,D23,63
+siec_stala,G12,,3f,2023-01-01,2023-12-31,14.18,zł/m-c,,0,D23,63
+siec_stala,G12w,,3f,2023-01-01,2023-12-31,24.54,zł/m-c,,0,D23,63
+siec_zmienna,G11,stala,,2024-01-01,2024-12-31,0.2486,zł/kWh,,0,D24,60
+siec_zmienna,G12,dzienna,,2024-01-01,2024-12-31,0.2817,zł/kWh,,0,D24,60
+siec_zmienna,G12,nocna,,2024-01-01,2024-12-31,0.0927,zł/kWh,,0,D24,60
+siec_zmienna,G12w,szczytowa,,2024-01-01,2024-12-31,0.2736,zł/kWh,,0,D24,60
+siec_zmienna,G12w,pozaszczytowa,,2024-01-01,2024-12-31,0.0825,zł/kWh,,0,D24,60
+siec_stala,G11,,1f,2024-01-01,2024-12-31,7.25,zł/m-c,,0,D24,60
+siec_stala,G12,,1f,2024-01-01,2024-12-31,9.34,zł/m-c,,0,D24,60
+siec_stala,G12w,,1f,2024-01-01,2024-12-31,16.41,zł/m-c,,0,D24,60
+siec_stala,G11,,3f,2024-01-01,2024-12-31,10.14,zł/m-c,,0,D24,60
+siec_stala,G12,,3f,2024-01-01,2024-12-31,14.18,zł/m-c,,0,D24,60
+siec_stala,G12w,,3f,2024-01-01,2024-12-31,24.54,zł/m-c,,0,D24,60
+siec_zmienna,G11,stala,,2025-01-01,2025-12-31,0.2456,zł/kWh,,0,D25W,5-8
+siec_zmienna,G12,dzienna,,2025-01-01,2025-12-31,0.2779,zł/kWh,,0,D25W,5-8
+siec_zmienna,G12,nocna,,2025-01-01,2025-12-31,0.0913,zł/kWh,,0,D25W,5-8
+siec_zmienna,G12w,szczytowa,,2025-01-01,2025-12-31,0.2702,zł/kWh,,0,D25W,5-8
+siec_zmienna,G12w,pozaszczytowa,,2025-01-01,2025-12-31,0.0813,zł/kWh,,0,D25W,5-8
+siec_stala,G11,,1f,2025-01-01,2025-12-31,7.25,zł/m-c,,0,D25W,5-8
+siec_stala,G12,,1f,2025-01-01,2025-12-31,9.34,zł/m-c,,0,D25W,5-8
+siec_stala,G12w,,1f,2025-01-01,2025-12-31,16.41,zł/m-c,,0,D25W,5-8
+siec_stala,G11,,3f,2025-01-01,2025-12-31,10.14,zł/m-c,,0,D25W,5-8
+siec_stala,G12,,3f,2025-01-01,2025-12-31,14.18,zł/m-c,,0,D25W,5-8
+siec_stala,G12w,,3f,2025-01-01,2025-12-31,24.54,zł/m-c,,0,D25W,5-8
+siec_zmienna,G11,stala,,2026-01-01,2026-12-31,0.2456,zł/kWh,,0,D26W,6-8
+siec_zmienna,G12,dzienna,,2026-01-01,2026-12-31,0.2779,zł/kWh,,0,D26W,6-8
+siec_zmienna,G12,nocna,,2026-01-01,2026-12-31,0.0913,zł/kWh,,0,D26W,6-8
+siec_zmienna,G12w,szczytowa,,2026-01-01,2026-12-31,0.2702,zł/kWh,,0,D26W,6-8
+siec_zmienna,G12w,pozaszczytowa,,2026-01-01,2026-12-31,0.0813,zł/kWh,,0,D26W,6-8
+siec_stala,G11,,1f,2026-01-01,2026-12-31,7.45,zł/m-c,,0,D26W,6-8
+siec_stala,G12,,1f,2026-01-01,2026-12-31,9.59,zł/m-c,,0,D26W,6-8
+siec_stala,G12w,,1f,2026-01-01,2026-12-31,16.85,zł/m-c,,0,D26W,6-8
+siec_stala,G11,,3f,2026-01-01,2026-12-31,10.41,zł/m-c,,0,D26W,6-8
+siec_stala,G12,,3f,2026-01-01,2026-12-31,14.56,zł/m-c,,0,D26W,6-8
+siec_stala,G12w,,3f,2026-01-01,2026-12-31,26.23,zł/m-c,,0,D26W,6-8
+siec_zmienna,G11,stala,,2027-01-01,2027-12-31,0.2406,zł/kWh,,0,D27,68
+siec_zmienna,G12,dzienna,,2027-01-01,2027-12-31,0.2723,zł/kWh,,0,D27,68
+siec_zmienna,G12,nocna,,2027-01-01,2027-12-31,0.0895,zł/kWh,,0,D27,68
+siec_zmienna,G12w,szczytowa,,2027-01-01,2027-12-31,0.2647,zł/kWh,,0,D27,68
+siec_zmienna,G12w,pozaszczytowa,,2027-01-01,2027-12-31,0.0797,zł/kWh,,0,D27,68
+siec_stala,G11,,1f,2027-01-01,2027-12-31,9.06,zł/m-c,,0,D27,68
+siec_stala,G12,,1f,2027-01-01,2027-12-31,11.16,zł/m-c,,0,D27,68
+siec_stala,G12w,,1f,2027-01-01,2027-12-31,18.28,zł/m-c,,0,D27,68
+siec_stala,G11,,3f,2027-01-01,2027-12-31,11.96,zł/m-c,,0,D27,68
+siec_stala,G12,,3f,2027-01-01,2027-12-31,16.03,zł/m-c,,0,D27,68
+siec_stala,G12w,,3f,2027-01-01,2027-12-31,27.48,zł/m-c,,0,D27,68
+siec_zmienna_zamrozona_w_limicie,G11,stala,,2023-01-01,2023-12-31,0.1745,zł/kWh,,0,D23,68
+siec_zmienna_zamrozona_w_limicie,G12,dzienna,,2023-01-01,2023-12-31,0.1978,zł/kWh,,0,D23,68
+siec_zmienna_zamrozona_w_limicie,G12,nocna,,2023-01-01,2023-12-31,0.0651,zł/kWh,,0,D23,68
+siec_zmienna_zamrozona_w_limicie,G12w,szczytowa,,2023-01-01,2023-12-31,0.1921,zł/kWh,,0,D23,68
+siec_zmienna_zamrozona_w_limicie,G12w,pozaszczytowa,,2023-01-01,2023-12-31,0.0579,zł/kWh,,0,D23,68
+siec_stala_zamrozona_w_limicie,G11,,1f,2023-01-01,2023-12-31,4.66,zł/m-c,,0,D23,68
+siec_stala_zamrozona_w_limicie,G12,,1f,2023-01-01,2023-12-31,6.00,zł/m-c,,0,D23,68
+siec_stala_zamrozona_w_limicie,G12w,,1f,2023-01-01,2023-12-31,10.54,zł/m-c,,0,D23,68
+siec_stala_zamrozona_w_limicie,G11,,3f,2023-01-01,2023-12-31,6.51,zł/m-c,,0,D23,68
+siec_stala_zamrozona_w_limicie,G12,,3f,2023-01-01,2023-12-31,9.11,zł/m-c,,0,D23,68
+siec_stala_zamrozona_w_limicie,G12w,,3f,2023-01-01,2023-12-31,15.76,zł/m-c,,0,D23,68
+jakosciowa_zamrozona_w_limicie,,,,2023-01-01,2023-12-31,0.0095,zł/kWh,,0,D23,68
+siec_zmienna_zamrozona_w_limicie,G11,stala,,2024-01-01,2024-06-30,0.1745,zł/kWh,,0,D24A,10
+siec_zmienna_zamrozona_w_limicie,G12,dzienna,,2024-01-01,2024-06-30,0.1978,zł/kWh,,0,D24A,10
+siec_zmienna_zamrozona_w_limicie,G12,nocna,,2024-01-01,2024-06-30,0.0651,zł/kWh,,0,D24A,10
+siec_zmienna_zamrozona_w_limicie,G12w,szczytowa,,2024-01-01,2024-06-30,0.1921,zł/kWh,,0,D24A,10
+siec_zmienna_zamrozona_w_limicie,G12w,pozaszczytowa,,2024-01-01,2024-06-30,0.0579,zł/kWh,,0,D24A,10
+siec_stala_zamrozona_w_limicie,G11,,1f,2024-01-01,2024-06-30,4.66,zł/m-c,,0,D24A,10
+siec_stala_zamrozona_w_limicie,G12,,1f,2024-01-01,2024-06-30,6.00,zł/m-c,,0,D24A,10
+siec_stala_zamrozona_w_limicie,G12w,,1f,2024-01-01,2024-06-30,10.54,zł/m-c,,0,D24A,10
+siec_stala_zamrozona_w_limicie,G11,,3f,2024-01-01,2024-06-30,6.51,zł/m-c,,0,D24A,10
+siec_stala_zamrozona_w_limicie,G12,,3f,2024-01-01,2024-06-30,9.11,zł/m-c,,0,D24A,10
+siec_stala_zamrozona_w_limicie,G12w,,3f,2024-01-01,2024-06-30,15.76,zł/m-c,,0,D24A,10
+jakosciowa_zamrozona_w_limicie,,,,2024-01-01,2024-06-30,0.0095,zł/kWh,,0,D24A,10
+jakosciowa,,,,2021-01-01,2021-01-31,0.0133,zł/kWh,,0,D20,52
+jakosciowa,,,,2021-02-01,2021-12-31,0.0102,zł/kWh,,0,D21,56
+jakosciowa,,,,2022-01-01,2022-12-31,0.0095,zł/kWh,,0,D22,56
+jakosciowa,,,,2023-01-01,2023-12-31,0.0242,zł/kWh,,0,D23,63
+jakosciowa,,,,2024-01-01,2024-12-31,0.0314,zł/kWh,,0,D24,60
+jakosciowa,,,,2025-01-01,2025-12-31,0.0321,zł/kWh,,0,D25W,5-8
+jakosciowa,,,,2026-01-01,2026-01-31,0.0331,zł/kWh,,0,D26W,6-8
+jakosciowa,,,,2026-02-01,2026-12-31,0.0332,zł/kWh,,0,D26J PSE26 D26X,8
+jakosciowa,,,,2027-01-01,2027-12-31,0.0358,zł/kWh,,0,D27,68
+oze,,,,2021-01-01,2021-12-31,0.00220,zł/kWh,,0,D21,60
+oze,,,,2022-01-01,2022-12-31,0.00090,zł/kWh,,0,D22,60
+oze,,,,2023-01-01,2023-12-31,0.00000,zł/kWh,,0,D23,67
+oze,,,,2024-01-01,2024-12-31,0.00000,zł/kWh,,0,D24,64
+oze,,,,2025-01-01,2025-12-31,0.00350,zł/kWh,,0,D25W,5-8
+oze,,,,2026-01-01,2026-12-31,0.00730,zł/kWh,,0,D26W,6-8
+oze,,,,2027-01-01,2027-12-31,0.00640,zł/kWh,,0,D27,72-73
+kogeneracyjna,,,,2021-01-01,2021-12-31,0.00000,zł/kWh,,0,D21,60
+kogeneracyjna,,,,2022-01-01,2022-12-31,0.00406,zł/kWh,,0,D22,60
+kogeneracyjna,,,,2023-01-01,2023-12-31,0.00496,zł/kWh,,0,D23,67
+kogeneracyjna,,,,2024-01-01,2024-12-31,0.00618,zł/kWh,,0,D24,64
+kogeneracyjna,,,,2025-01-01,2025-12-31,0.00300,zł/kWh,,0,D25W,5-8
+kogeneracyjna,,,,2026-01-01,2026-12-31,0.00300,zł/kWh,,0,D26W,6-8
+kogeneracyjna,,,,2027-01-01,2027-12-31,0.00341,zł/kWh,,0,D27,72-73
+mocowa,,,<500,2021-01-01,2021-12-31,1.87,zł/m-c,,0,D21,60
+mocowa,,,<500,2022-01-01,2022-12-31,2.37,zł/m-c,,0,D22,60
+mocowa,,,<500,2023-01-01,2023-12-31,2.38,zł/m-c,,0,D23,67
+mocowa,,,<500,2024-01-01,2024-06-30,2.66,zł/m-c,,0,D24,64
+mocowa,,,<500,2024-07-01,2024-12-31,0.00,zł/m-c,,0,U859,art. 28
+mocowa,,,<500,2025-01-01,2025-06-30,0.00,zł/m-c,,0,U1831,art. 8
+mocowa,,,<500,2025-07-01,2025-12-31,2.86,zł/m-c,,0,D25W,5-8
+mocowa,,,<500,2026-01-01,2026-12-31,4.29,zł/m-c,,0,D26W,6-8
+mocowa,,,<500,2027-01-01,2027-12-31,4.29,zł/m-c,,0,D27,72-73
+mocowa,,,500-1200,2021-01-01,2021-12-31,4.48,zł/m-c,,0,D21,60
+mocowa,,,500-1200,2022-01-01,2022-12-31,5.68,zł/m-c,,0,D22,60
+mocowa,,,500-1200,2023-01-01,2023-12-31,5.72,zł/m-c,,0,D23,67
+mocowa,,,500-1200,2024-01-01,2024-06-30,6.39,zł/m-c,,0,D24,64
+mocowa,,,500-1200,2024-07-01,2024-12-31,0.00,zł/m-c,,0,U859,art. 28
+mocowa,,,500-1200,2025-01-01,2025-06-30,0.00,zł/m-c,,0,U1831,art. 8
+mocowa,,,500-1200,2025-07-01,2025-12-31,6.86,zł/m-c,,0,D25W,5-8
+mocowa,,,500-1200,2026-01-01,2026-12-31,10.31,zł/m-c,,0,D26W,6-8
+mocowa,,,500-1200,2027-01-01,2027-12-31,10.31,zł/m-c,,0,D27,72-73
+mocowa,,,>1200-2800,2021-01-01,2021-12-31,7.47,zł/m-c,,0,D21,60
+mocowa,,,>1200-2800,2022-01-01,2022-12-31,9.46,zł/m-c,,0,D22,60
+mocowa,,,>1200-2800,2023-01-01,2023-12-31,9.54,zł/m-c,,0,D23,67
+mocowa,,,>1200-2800,2024-01-01,2024-06-30,10.64,zł/m-c,,0,D24,64
+mocowa,,,>1200-2800,2024-07-01,2024-12-31,0.00,zł/m-c,,0,U859,art. 28
+mocowa,,,>1200-2800,2025-01-01,2025-06-30,0.00,zł/m-c,,0,U1831,art. 8
+mocowa,,,>1200-2800,2025-07-01,2025-12-31,11.44,zł/m-c,,0,D25W,5-8
+mocowa,,,>1200-2800,2026-01-01,2026-12-31,17.18,zł/m-c,,0,D26W,6-8
+mocowa,,,>1200-2800,2027-01-01,2027-12-31,17.18,zł/m-c,,0,D27,72-73
+mocowa,,,>2800,2021-01-01,2021-12-31,10.46,zł/m-c,,0,D21,60
+mocowa,,,>2800,2022-01-01,2022-12-31,13.25,zł/m-c,,0,D22,60
+mocowa,,,>2800,2023-01-01,2023-12-31,13.35,zł/m-c,,0,D23,67
+mocowa,,,>2800,2024-01-01,2024-06-30,14.90,zł/m-c,,0,D24,64
+mocowa,,,>2800,2024-07-01,2024-12-31,0.00,zł/m-c,,0,U859,art. 28
+mocowa,,,>2800,2025-01-01,2025-06-30,0.00,zł/m-c,,0,U1831,art. 8
+mocowa,,,>2800,2025-07-01,2025-12-31,16.01,zł/m-c,,0,D25W,5-8
+mocowa,,,>2800,2026-01-01,2026-12-31,24.05,zł/m-c,,0,D26W,6-8
+mocowa,,,>2800,2027-01-01,2027-12-31,24.05,zł/m-c,,0,D27,72-73
+przejsciowa,,,<500,2021-01-01,2021-12-31,0.02,zł/m-c,,0,D21,58
+przejsciowa,,,<500,2022-01-01,2022-12-31,0.02,zł/m-c,,0,D22,58
+przejsciowa,,,<500,2023-01-01,2023-12-31,0.02,zł/m-c,,0,D23,65
+przejsciowa,,,<500,2024-01-01,2024-12-31,0.02,zł/m-c,,0,D24,62
+przejsciowa,,,<500,2025-01-01,2025-12-31,0.02,zł/m-c,,0,D25W,5-8
+przejsciowa,,,<500,2026-01-01,2026-12-31,0.00,zł/m-c,,0,D26W,brak pozycji
+przejsciowa,,,<500,2027-01-01,2027-12-31,0.00,zł/m-c,,0,D27,brak pozycji
+przejsciowa,,,500-1200,2021-01-01,2021-12-31,0.10,zł/m-c,,0,D21,58
+przejsciowa,,,500-1200,2022-01-01,2022-12-31,0.10,zł/m-c,,0,D22,58
+przejsciowa,,,500-1200,2023-01-01,2023-12-31,0.10,zł/m-c,,0,D23,65
+przejsciowa,,,500-1200,2024-01-01,2024-12-31,0.10,zł/m-c,,0,D24,62
+przejsciowa,,,500-1200,2025-01-01,2025-12-31,0.10,zł/m-c,,0,D25W,5-8
+przejsciowa,,,500-1200,2026-01-01,2026-12-31,0.00,zł/m-c,,0,D26W,brak pozycji
+przejsciowa,,,500-1200,2027-01-01,2027-12-31,0.00,zł/m-c,,0,D27,brak pozycji
+przejsciowa,,,>1200,2021-01-01,2021-12-31,0.33,zł/m-c,,0,D21,58
+przejsciowa,,,>1200,2022-01-01,2022-12-31,0.33,zł/m-c,,0,D22,58
+przejsciowa,,,>1200,2023-01-01,2023-12-31,0.33,zł/m-c,,0,D23,65
+przejsciowa,,,>1200,2024-01-01,2024-12-31,0.33,zł/m-c,,0,D24,62
+przejsciowa,,,>1200,2025-01-01,2025-12-31,0.33,zł/m-c,,0,D25W,5-8
+przejsciowa,,,>1200,2026-01-01,2026-12-31,0.00,zł/m-c,,0,D26W,brak pozycji
+przejsciowa,,,>1200,2027-01-01,2027-12-31,0.00,zł/m-c,,0,D27,brak pozycji
+abonament_dystrybucja,,,1,2021-01-01,2021-01-31,3.84,zł/m-c,,0,D20,55
+abonament_dystrybucja,,,1,2021-02-01,2021-12-31,3.84,zł/m-c,,0,D21,59
+abonament_dystrybucja,,,1,2022-01-01,2022-12-31,3.84,zł/m-c,,0,D22,59
+abonament_dystrybucja,,,1,2023-01-01,2023-12-31,3.84,zł/m-c,,0,D23,66
+abonament_dystrybucja,,,1,2024-01-01,2024-12-31,3.84,zł/m-c,,0,D24,63
+abonament_dystrybucja,,,1,2025-01-01,2025-12-31,3.84,zł/m-c,,0,D25W,5-8
+abonament_dystrybucja,,,1,2026-01-01,2026-09-30,3.84,zł/m-c,,0,D26W,6-8
+abonament_dystrybucja,,,1,2026-10-01,2026-12-31,0.00,zł/m-c,,0,D26X R1182,§ 56 ust. 3
+abonament_dystrybucja,,,1,2027-01-01,2027-12-31,0.00,zł/m-c,,0,D27,brak pozycji
+abonament_dystrybucja,,,2,2021-01-01,2021-01-31,1.92,zł/m-c,,0,D20,55
+abonament_dystrybucja,,,2,2021-02-01,2021-12-31,1.92,zł/m-c,,0,D21,59
+abonament_dystrybucja,,,2,2022-01-01,2022-12-31,1.92,zł/m-c,,0,D22,59
+abonament_dystrybucja,,,2,2023-01-01,2023-12-31,1.92,zł/m-c,,0,D23,66
+abonament_dystrybucja,,,2,2024-01-01,2024-12-31,1.92,zł/m-c,,0,D24,63
+abonament_dystrybucja,,,2,2025-01-01,2025-12-31,1.92,zł/m-c,,0,D25W,5-8
+abonament_dystrybucja,,,2,2026-01-01,2026-09-30,1.92,zł/m-c,,0,D26W,6-8
+abonament_dystrybucja,,,2,2026-10-01,2026-12-31,0.00,zł/m-c,,0,D26X R1182,§ 56 ust. 3
+abonament_dystrybucja,,,2,2027-01-01,2027-12-31,0.00,zł/m-c,,0,D27,brak pozycji
+abonament_dystrybucja,,,6,2021-01-01,2021-01-31,0.64,zł/m-c,,0,D20,55
+abonament_dystrybucja,,,6,2021-02-01,2021-12-31,0.64,zł/m-c,,0,D21,59
+abonament_dystrybucja,,,6,2022-01-01,2022-12-31,0.64,zł/m-c,,0,D22,59
+abonament_dystrybucja,,,6,2023-01-01,2023-12-31,0.64,zł/m-c,,0,D23,66
+abonament_dystrybucja,,,6,2024-01-01,2024-12-31,0.64,zł/m-c,,0,D24,63
+abonament_dystrybucja,,,6,2025-01-01,2025-12-31,0.64,zł/m-c,,0,D25W,5-8
+abonament_dystrybucja,,,6,2026-01-01,2026-09-30,0.64,zł/m-c,,0,D26W,6-8
+abonament_dystrybucja,,,6,2026-10-01,2026-12-31,0.00,zł/m-c,,0,D26X R1182,§ 56 ust. 3
+abonament_dystrybucja,,,6,2027-01-01,2027-12-31,0.00,zł/m-c,,0,D27,brak pozycji
+abonament_dystrybucja,,,12,2021-01-01,2021-01-31,0.32,zł/m-c,,0,D20,55
+abonament_dystrybucja,,,12,2021-02-01,2021-12-31,0.32,zł/m-c,,0,D21,59
+abonament_dystrybucja,,,12,2022-01-01,2022-12-31,0.32,zł/m-c,,0,D22,59
+abonament_dystrybucja,,,12,2023-01-01,2023-12-31,0.32,zł/m-c,,0,D23,66
+abonament_dystrybucja,,,12,2024-01-01,2024-12-31,0.32,zł/m-c,,0,D24,63
+abonament_dystrybucja,,,12,2025-01-01,2025-12-31,0.32,zł/m-c,,0,D25W,5-8
+abonament_dystrybucja,,,12,2026-01-01,2026-09-30,0.32,zł/m-c,,0,D26W,6-8
+abonament_dystrybucja,,,12,2026-10-01,2026-12-31,0.00,zł/m-c,,0,D26X R1182,§ 56 ust. 3
+abonament_dystrybucja,,,12,2027-01-01,2027-12-31,0.00,zł/m-c,,0,D27,brak pozycji
+abonament_sprzedaz,,,nie-prosument,2021-01-01,2026-12-01,0.00,zł/m-c,,0,S21 S22 S23 S24 S26,brak pozycji
+abonament_sprzedaz,,,nie-prosument,2026-12-02,2026-12-31,5.30,zł/m-c,,0,S26A,7
+abonament_sprzedaz,,,nie-prosument,2027-01-01,2027-12-31,5.30,zł/m-c,,1,S27K S26A,7
+abonament_sprzedaz,,,prosument,2021-01-01,2026-12-01,0.00,zł/m-c,,0,S21 S22 S23 S24 S26,brak pozycji
+abonament_sprzedaz,,,prosument,2026-12-02,2026-12-31,7.94,zł/m-c,,0,S26A,7
+abonament_sprzedaz,,,prosument,2027-01-01,2027-12-31,7.94,zł/m-c,,1,S27K S26A,7
+akcyza,,,,2021-01-01,2021-12-31,0.00500,zł/kWh,,0,A412,art. 89 ust. 3
+akcyza,,,,2022-01-01,2022-12-31,0.00000,zł/kWh,,0,A412,art. 163d (zwolnienie)
+akcyza,,,,2023-01-01,2027-12-31,0.00500,zł/kWh,,0,A412,art. 89 ust. 3
+vat,,,,2021-01-01,2021-12-31,23,%,,0,V775,art. 146aa; 146ef
+vat,,,,2022-01-01,2022-12-31,5,%,,0,V2350 V196 V1570,§ 10f / art. 146db
+vat,,,,2023-01-01,2027-12-31,23,%,,0,V775,art. 146aa; 146ef

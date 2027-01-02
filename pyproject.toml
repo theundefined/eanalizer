@@ -51,6 +51,9 @@ dev = [
 [tool.setuptools]
 packages = ["eanalizer"]
 
+[tool.setuptools.package-data]
+eanalizer = ["data/*.csv"]
+
 [tool.ruff.lint]
 # Jawnie ograniczone do klasycznego zestawu domyślnego ruff (błędy
 # pycodestyle + pyflakes) - bez tego "ruff check ." w CI stosuje cokolwiek

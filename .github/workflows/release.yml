@@ -27,7 +27,7 @@ jobs:
         run: pyinstaller --onefile --console --name enea_downloader run_downloader.py
 
       - name: Build eanalizer executable
-        run: pyinstaller --onefile --console --name eanalizer-cli run_eanalizer.py
+        run: pyinstaller --onefile --console --name eanalizer-cli --collect-data eanalizer run_eanalizer.py
 
       - name: Test the eanalizer executable
         env:
