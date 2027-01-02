@@ -100,10 +100,15 @@ class TariffManager:
     ) -> ConsumptionPricing:
         """Wycenia pobór z sieci godzina po godzinie i liczy opłaty stałe."""
         rows = [self.get_zone_and_price(ts, tariff) for ts in timestamps]
+        prices_by_zone: Dict[Optional[str], set] = {}
+        for zone, energy_price, dist_price in rows:
+            prices_by_zone.setdefault(zone, set()).add((energy_price, dist_price))
         return ConsumptionPricing(
             zones=[row[0] for row in rows],
             energy_prices=[row[1] for row in rows],
             dist_prices=[row[2] for row in rows],
             fixed_fee=self.get_fixed_fee(tariff)
             * count_months(timestamps[0], timestamps[-1]),
+            # Strefa z jedną ceną: bez dzielenia, żeby nie wprowadzać zaokrągleń.
+            average_zone_prices=any(len(p) > 1 for p in prices_by_zone.values()),
         )

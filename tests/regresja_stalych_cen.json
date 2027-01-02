@@ -2948,13 +2948,13 @@
     "pobor_z_sieci": 330.0420000000001,
     "oddanie_do_sieci": 54.647000000000006,
     "koszt_poboru": 144.56684000000007,
-    "price": 0.42
+    "price": 0.4380255846225633
    },
    "droga": {
     "pobor_z_sieci": 275.2299999999998,
     "oddanie_do_sieci": 366.12700000000024,
     "koszt_poboru": 363.3036000000001,
-    "price": 1.32
+    "price": 1.3200000000000012
    }
   },
   "calkowity_koszt": 707.8704400000001,
@@ -3389,8 +3389,8 @@
    "tania": {
     "pobor_z_sieci": 330.0420000000001,
     "oddanie_do_sieci": 54.647000000000006,
-    "koszt_poboru": 112.83417599999986,
-    "price": 0.42,
+    "koszt_poboru": 117.67679978048844,
+    "price": 0.4380255846225633,
     "magazyn_w_strefie": 43.717600000000004,
     "kredyt_z_poprzedniej": 17.67160000000041,
     "energia_do_oplacenia": 268.6527999999997
@@ -3399,13 +3399,13 @@
     "pobor_z_sieci": 275.2299999999998,
     "oddanie_do_sieci": 366.12700000000024,
     "koszt_poboru": 0.0,
-    "price": 1.32,
+    "price": 1.3200000000000012,
     "magazyn_w_strefie": 292.9016000000002,
     "kredyt_z_poprzedniej": 0.0,
     "energia_do_oplacenia": 0
    }
   },
-  "calkowity_koszt": 312.83417599999984,
+  "calkowity_koszt": 317.6767997804884,
   "oplaty_stale": 200.0,
   "oszczednosc": 648.6570000000002,
   "pobor_z_magazynu": 0.0,
@@ -3417,8 +3417,8 @@
    "tania": {
     "pobor_z_sieci": 330.0420000000001,
     "oddanie_do_sieci": 54.647000000000006,
-    "koszt_poboru": 122.55142200000003,
-    "price": 0.42,
+    "koszt_poboru": 127.81109111399162,
+    "price": 0.4380255846225633,
     "magazyn_w_strefie": 38.252900000000004,
     "kredyt_z_poprzedniej": 0,
     "energia_do_oplacenia": 291.7891000000001
@@ -3426,14 +3426,14 @@
    "droga": {
     "pobor_z_sieci": 275.2299999999998,
     "oddanie_do_sieci": 366.12700000000024,
-    "koszt_poboru": 25.002251999999558,
-    "price": 1.32,
+    "koszt_poboru": 25.00225199999958,
+    "price": 1.3200000000000012,
     "magazyn_w_strefie": 256.2889000000001,
     "kredyt_z_poprzedniej": 0.0,
     "energia_do_oplacenia": 18.941099999999665
    }
   },
-  "calkowity_koszt": 347.5536739999996,
+  "calkowity_koszt": 352.8133431139912,
   "oplaty_stale": 200.0,
   "oszczednosc": 648.6570000000002,
   "pobor_z_magazynu": 0.0,
@@ -3446,13 +3446,13 @@
     "pobor_z_sieci": 249.16350000000017,
     "oddanie_do_sieci": 0.0,
     "koszt_poboru": 110.50010200000006,
-    "price": 0.42
+    "price": 0.4434843064895138
    },
    "droga": {
     "pobor_z_sieci": 146.76989999999998,
     "oddanie_do_sieci": 265.73766666666666,
     "koszt_poboru": 193.73626800000005,
-    "price": 1.32
+    "price": 1.3200000000000005
    }
   },
   "calkowity_koszt": 504.2363700000001,
@@ -3887,8 +3887,8 @@
    "tania": {
     "pobor_z_sieci": 249.16350000000017,
     "oddanie_do_sieci": 0.0,
-    "koszt_poboru": 77.00417200000005,
-    "price": 0.42,
+    "koszt_poboru": 81.30986146718872,
+    "price": 0.4434843064895138,
     "magazyn_w_strefie": 0.0,
     "kredyt_z_poprzedniej": 65.82023333333336,
     "energia_do_oplacenia": 183.3432666666668
@@ -3897,13 +3897,13 @@
     "pobor_z_sieci": 146.76989999999998,
     "oddanie_do_sieci": 265.73766666666666,
     "koszt_poboru": 0.0,
-    "price": 1.32,
+    "price": 1.3200000000000005,
     "magazyn_w_strefie": 212.59013333333334,
     "kredyt_z_poprzedniej": 0.0,
     "energia_do_oplacenia": 0
    }
   },
-  "calkowity_koszt": 277.00417200000004,
+  "calkowity_koszt": 281.30986146718874,
   "oplaty_stale": 200.0,
   "oszczednosc": 857.9956,
   "pobor_z_magazynu": 322.1612,
@@ -3915,8 +3915,8 @@
    "tania": {
     "pobor_z_sieci": 249.16350000000017,
     "oddanie_do_sieci": 0.0,
-    "koszt_poboru": 88.16515400000007,
-    "price": 0.42,
+    "koszt_poboru": 93.09490994816956,
+    "price": 0.4434843064895138,
     "magazyn_w_strefie": 0.0,
     "kredyt_z_poprzedniej": 39.24646666666666,
     "energia_do_oplacenia": 209.9170333333335
@@ -3925,13 +3925,13 @@
     "pobor_z_sieci": 146.76989999999998,
     "oddanie_do_sieci": 265.73766666666666,
     "koszt_poboru": 0.0,
-    "price": 1.32,
+    "price": 1.3200000000000005,
     "magazyn_w_strefie": 186.01636666666664,
     "kredyt_z_poprzedniej": 0.0,
     "energia_do_oplacenia": 0
    }
   },
-  "calkowity_koszt": 288.1651540000001,
+  "calkowity_koszt": 293.0949099481696,
   "oplaty_stale": 200.0,
   "oszczednosc": 857.9956,
   "pobor_z_magazynu": 322.1612,
@@ -3949,7 +3949,7 @@
   "G11": 997.7815110933334,
   "G12": 1012.40293122,
   "G12w": 1081.6774354088889,
-  "Dziwna": 294.9825986666666
+  "Dziwna": 299.1043451106931
  },
  "porownanie/net-billing": {
   "G11": 1161.3072791377776,

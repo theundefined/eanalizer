@@ -558,6 +558,19 @@ class TestUserTariffsFile(unittest.TestCase):
         self.assertEqual(own.user_tariffs, ["Moja"])
         self.assertEqual(prices(own, "Moja", datetime(2024, 5, 10, 10)), (0.9, 0.1))
 
+    def test_net_metering_with_several_prices_in_a_zone(self):
+        """Kredyt jest rozliczany po średniej cenie strefy, nie po pierwszej."""
+        tariffs = self._tariffs(
+            self.HEADER
+            + "Moja,dzienna,all,0,12,1.0,0.0,0\nMoja,dzienna,all,12,24,0.5,0.0,0\n"
+        )
+        day = datetime(2026, 5, 11)
+        data = hourly(day, day + timedelta(days=1), 1.0)
+        plain, _ = run_full_analysis(data, 0.0, tariffs, "Moja")
+        self.assertAlmostEqual(plain["calkowity_koszt"], 18.0)
+        settled, _ = run_full_analysis(data, 0.0, tariffs, "Moja", 0.8)
+        self.assertAlmostEqual(settled["calkowity_koszt"], 18.0)
+
     def test_numeric_tariff_name(self):
         tariffs = self._tariffs(self.HEADER + "11,stala,all,0,24,0.9,0.1,5\n")
         self.assertEqual(tariffs.user_tariffs, ["11"])
